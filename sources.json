@@ -112,7 +112,9 @@
   },
   {
     "name": "interserver-iprbl",
-    "url": "https://sigs.interserver.net/iprbl.txt"
+    "url": "https://sigs.interserver.net/iprbl.txt",
+    "policy_note": "2026-12-12: upstream started listing a single IPv6 address (about 7,750 IPv4 entries); IPv6 is dropped via allow_ipv6. No provider timestamp; aged by content.",
+    "allow_ipv6": true
   },
   {
     "name": "blocklist-de-export-ips-all",
