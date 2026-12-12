@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import contextlib
 from datetime import datetime, timedelta, timezone
+from email.message import Message
 import io
 import ipaddress
 import json
@@ -84,16 +85,20 @@ class PolicyTests(unittest.TestCase):
     def test_download_rejects_oversized_and_invalid_utf8_bodies(self):
         for body, expected in ((b'x' * 9, ValueError), (b'\xff', UnicodeDecodeError)):
             with self.subTest(body=body), patch('feed_policy.MAX_SOURCE_BYTES', 8), \
-                    patch('feed_policy.urllib.request.urlopen') as opened:
+                    patch('feed_policy.urllib.request.build_opener') as opener:
+                opened = opener.return_value.open
                 response = opened.return_value.__enter__.return_value
+                response.status, response.headers = 200, Message()
                 response.url = FEED['url']
                 response.read.return_value = body
                 with self.assertRaises(expected):
                     download(FEED['url'], retries=0)
 
     def test_download_retries_transient_failure(self):
-        with patch('feed_policy.urllib.request.urlopen') as opened, patch('feed_policy.time.sleep'):
+        with patch('feed_policy.urllib.request.build_opener') as opener, patch('feed_policy.time.sleep'):
+            opened = opener.return_value.open
             response = opened.return_value.__enter__.return_value
+            response.status, response.headers = 200, Message()
             response.url = FEED['url']
             response.read.return_value = b'8.8.8.8\n'
             opened.side_effect = [TimeoutError('temporary'), opened.return_value]
@@ -104,15 +109,17 @@ class PolicyTests(unittest.TestCase):
         import urllib.error
         def error(code):
             return urllib.error.HTTPError(FEED['url'], code, 'x', {}, None)
-        with patch('feed_policy.urllib.request.urlopen') as opened, patch('feed_policy.time.sleep') as slept:
+        with patch('feed_policy.urllib.request.build_opener') as opener, patch('feed_policy.time.sleep') as slept:
+            opened = opener.return_value.open
             opened.side_effect = [error(503), error(503), error(503), error(503)]
             with self.assertRaises(urllib.error.HTTPError):
                 download(FEED['url'])
             self.assertEqual(opened.call_count, 4)
             self.assertEqual([c.args[0] for c in slept.call_args_list], [2, 10, 30])
         for code in (404, 410):
-            with self.subTest(code=code), patch('feed_policy.urllib.request.urlopen') as opened, \
+            with self.subTest(code=code), patch('feed_policy.urllib.request.build_opener') as opener, \
                     patch('feed_policy.time.sleep') as slept:
+                opened = opener.return_value.open
                 opened.side_effect = [error(code)]
                 with self.assertRaises(urllib.error.HTTPError):
                     download(FEED['url'])
@@ -503,6 +510,7 @@ class ParserExtensionTests(unittest.TestCase):
         with patch.dict(os.environ, {'THREATFOX_AUTH_KEY': 'secret-key'}), \
                 patch('feed_policy.urllib.request.build_opener') as opener:
             response = opener.return_value.open.return_value.__enter__.return_value
+            response.status, response.headers = 200, Message()
             response.url = self.THREATFOX_API['url']
             response.read.return_value = self.api(('8.8.8.8:443', 'ip:port', 100)).encode()
             fetch_feed(download, self.THREATFOX_API)

@@ -12,9 +12,10 @@ from feed_policy import (
     ROOT, RAW_PREFIX, MAX_STALE_HOURS, DISABLED_ISSUE_DAYS, atomic_write, digest, download, fetch_feed, load_feeds, metrics, parse,
     snapshot_body, unchanged_limit,
 )
-from feed_analysis import combine, load_allowlist, protection_effect, select_sources, turnover
+from feed_analysis import load_allowlist, protection_effect, select_sources, turnover, verified_combination
 from feed_protection import GITHUB_SNAPSHOT, load_protected, protected_networks, read_github_snapshot, refresh_github
 from feed_freshness import StaleSourceError, fallback_fresh, metadata
+from feed_cdn import monitor_record, refresh_reference, report_lines
 
 
 def timestamp(now: datetime) -> str:
@@ -40,7 +41,7 @@ def previous_snapshot(root: Path, feed: dict, previous: dict, now: datetime):
         parsed = parse(body, feed, published=True)
         if snapshot_body(parsed.networks, previous) != body or metrics(parsed.networks, feed) != previous["metrics"]:
             return None
-        return body, date
+        return parsed.networks, date
     except (ValueError, KeyError, OSError):
         return None
 
@@ -69,7 +70,7 @@ def refresh_one(root: Path, feed: dict, previous: dict, now: datetime, fetch):
         if previous.get("last_success") and old is None:
             raise ValueError("Recorded baseline is missing, corrupt or incompatible with policy")
         # No size or turnover limits: turnover is recorded for information only.
-        churn = turnover(parsed.networks, parse(old[0], feed, published=True).networks, feed) if old else None
+        churn = turnover(parsed.networks, old[0], feed) if old else None
         body = snapshot_body(parsed.networks, meta)
         sha256 = digest(body)
         changed = unchanged_since(previous, sha256, now)
@@ -85,7 +86,7 @@ def refresh_one(root: Path, feed: dict, previous: dict, now: datetime, fetch):
             "error": None, "turnover": churn, **meta,
             "content_changed_at": timestamp(changed), "sha256": sha256,
         }
-        return name, record, body, True
+        return name, record, body, parsed.networks
     except Exception as error:
         active = (old is not None and now - old[1] <= timedelta(hours=MAX_STALE_HOURS)
                   and fallback_fresh(previous, feed, now))
@@ -114,7 +115,7 @@ def refresh_one(root: Path, feed: dict, previous: dict, now: datetime, fetch):
         else:
             record.pop('disabled_since', None)
         record.update(status=status, checked_at=timestamp(now), error=message)
-        return name, record, None, active
+        return name, record, None, old[0] if active else None
 
 
 def render_report(feeds: list[dict], state: dict) -> str:
@@ -141,6 +142,7 @@ def render_report(feeds: list[dict], state: dict) -> str:
         lines.append(f"| [{feed['name']}]({feed['url']}) | {r['status']} | {r.get('included', False)} | "
                      f"{r.get('metrics', {}).get('entries', 0)} | {provider_date or 'unknown'} | "
                      f"{r.get('last_success') or 'never'} |")
+    lines += report_lines(state.get('cdn_monitor'))
     lines += ['', '## Automatic redundancy observation', '',
               '| Candidate | Zero-contribution days | Additional addresses | Suppressed |',
               '|---|---:|---:|---|']
@@ -184,7 +186,7 @@ def meta_fetcher(fetch):
         return fetch
     def authenticated(url):
         headers = {'Authorization': f'Bearer {token}'} if url.startswith('https://api.github.com/') else None
-        return download(url, headers=headers)
+        return download(url, headers=headers, redirects=headers is None)
     return authenticated
 
 
@@ -201,7 +203,10 @@ def update(root: Path = ROOT, *, now: datetime | None = None, fetch=download, wo
     protected = protected_networks(shield, read_github_snapshot(root, github))
     if github is not None:
         print(f"protection github_meta: {github['status']}" + (f" ({github['error']})" if github['error'] else ""))
+    last_monitor = previous.get('cdn_monitor')
     with ThreadPoolExecutor(max_workers=workers) as executor:
+        if shield['monitor_cloudflare']:
+            cdn = executor.submit(refresh_reference, fetch, last_monitor, now)
         results = list(executor.map(
             lambda feed: refresh_one(root, feed, previous["sources"].get(feed["name"], {}), now, fetch), feeds,
         ))
@@ -211,13 +216,12 @@ def update(root: Path = ROOT, *, now: datetime | None = None, fetch=download, wo
     degraded = github is not None and github['status'] != 'ok'
     alerts = [f"GitHub meta protection: {github['status']} ({github['error']})"] if degraded else []
     warnings, long_disabled = [], []
-    for name, record, body, active in results:
+    for name, record, body, validated in results:
         state["sources"][name] = record
         if body is not None:
             atomic_write(root / f"generated/{name}.ipv4", body)
-        if active:
-            feed = next(f for f in feeds if f['name'] == name)
-            networks[name] = parse((root / f'generated/{name}.ipv4').read_text(encoding='utf-8'), feed, published=True).networks
+        if validated is not None:
+            networks[name] = validated
         degraded |= record["status"] in ('stale', 'disabled')
         line = f"{name}: {record['status']}" + (f" ({record['error']})" if record["error"] else "")
         print(line)
@@ -230,16 +234,20 @@ def update(root: Path = ROOT, *, now: datetime | None = None, fetch=download, wo
         elif record['status'] == 'stale':
             warnings.append(line)
     state['redundancy'] = select_sources(feeds, state['sources'], networks, previous.get('redundancy', {}), now)
-    selected = [ns for name, ns in networks.items() if state['sources'][name]['included']]
-    combined = combine(selected, exceptions, protected)
-    # A suppressed candidate must never change the actual union, even if state is damaged.
-    if combined != combine(networks.values(), exceptions, protected):
-        raise ValueError('Redundancy suppression would lose coverage')
+    combined = verified_combination(networks, state['sources'], exceptions, protected)
     body = combined_body(combined, state['sources'])
     public = sum(n.num_addresses for n in combined)
     state['combined'] = {'entries': len(combined), 'sha256': digest(body), 'public_addresses': public}
     state['allowlist_active'], state['allowlist_expired'] = exceptions, expired
     state['protection'] = protection_record(shield, github, networks, exceptions, protected, state['sources'])
+    if shield['monitor_cloudflare']:
+        reference = cdn.result()
+        previous_matches = last_monitor.get('matches') if last_monitor else None
+        monitor = monitor_record(reference, previous_matches, state, networks, combined)
+        state['cdn_monitor'] = monitor
+        print(f"Cloudflare reference {reference['status']}, overlap {monitor['addresses']}")
+        if reference['status'] != 'ok':
+            warnings.append(f"Cloudflare monitoring {reference['status']} ({reference['error']})")
     if state['protection']['removed_addresses']:
         print(f"protection removed {state['protection']['removed_addresses']} addresses: "
               f"{state['protection']['removed_by_source']}")

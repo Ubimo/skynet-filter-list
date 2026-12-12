@@ -38,6 +38,14 @@ Last success means successful retrieval and validation, not an upstream observat
 | [threatfox-ipport](https://threatfox-api.abuse.ch/api/v1/) | ok | True | 7792 | unknown | 2026-12-12T09:13:08+00:00 |
 | [threatview-high-confidence](https://threatview.io/Downloads/IP-High-Confidence-Feed.txt) | ok | True | 14579 | unknown | 2026-12-12T09:13:08+00:00 |
 
+## Cloudflare overlap monitoring
+
+[IPv4 reference](https://www.cloudflare.com/ips-v4/) · missing · last success never
+
+Shared addresses are review candidates. Monitoring never exempts or blocks an address.
+
+No reference available. Overlap is unknown.
+
 ## Automatic redundancy observation
 
 | Candidate | Zero-contribution days | Additional addresses | Suppressed |

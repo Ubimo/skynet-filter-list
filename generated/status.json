@@ -645,5 +645,17 @@
       "abuseipdb-s100-30d": 1,
       "firehol-level3": 5
     }
+  },
+  "cdn_monitor": {
+    "reference": {
+      "url": "https://www.cloudflare.com/ips-v4/",
+      "status": "missing",
+      "last_success": null,
+      "ranges": [],
+      "sha256": null,
+      "error": "Awaiting first refresh"
+    },
+    "matches": null,
+    "addresses": null
   }
 }

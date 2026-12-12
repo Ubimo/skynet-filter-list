@@ -85,7 +85,8 @@ republishing in a public repository.
 
 Every source must pass all checks before its data is accepted:
 
-- **Integrity**: HTTPS only (no downgrade), at most 64 MiB, strict UTF-8, no
+- **Integrity**: HTTPS only at every redirect, complete HTTP 200 responses,
+  at most 64 MiB, strict UTF-8, no
   invalid rows, at least one valid IPv4 entry. A reviewed source may drop up
   to `max_invalid_rows` malformed upstream rows (at most 100; counted as
   `excluded_invalid`); published snapshots never contain any.
@@ -94,7 +95,11 @@ Every source must pass all checks before its data is accepted:
   dropped, any unexpected row rejects the file) and the ThreatFox API
   (`threatfox_api`: `get_iocs` JSON, only `ip:port` IOCs are used, rows below
   `min_confidence` dropped, an API error or a malformed `ip:port` row rejects the
-  file).
+  file). Both ThreatFox parsers validate the complete indicator before filtering
+  by confidence. They require a single IPv4 host or bracketed IPv6 host, a decimal
+  port from 1 to 65535 and an integer confidence from 0 to 100. Networks are
+  rejected even in stored ThreatFox snapshots. The IPv4 list blocks the host
+  across all ports. The configured minimum confidence remains zero.
 - **Scope**: no network broader than `/12`, no default route. Special-use entries
   are removed; more than 1% of them (one is tolerated) rejects the file. FireHOL
   level 1 may keep its reviewed fullbogon prefixes (`allowed_special`) in its own
@@ -136,8 +141,12 @@ published:
 - `quarantined` is expected and does not fail it.
 
 Downloads are retried up to three times with 2, 10 and 30 second pauses on
-timeouts, aborted transfers and HTTP 408/425/429/5xx. Other client errors such as
-404 or 410 are permanent and are not retried.
+timeouts, short reads, partial responses and HTTP 408/425/429/5xx. Other client
+errors such as 404 or 410 are permanent. If a Content-Length is present it must
+match the received byte count. Ambiguous framing is rejected. Chunked and
+lengthless transfers have the same size cap. Without a length or a provider
+checksum, a clean EOF alone cannot prove that a feed is complete. Authenticated
+GitHub and ThreatFox requests never follow redirects.
 
 ## Redundancy suppression
 
@@ -148,7 +157,10 @@ with 14 distinct daily observations. A gap over 48 hours or any unique address
 resets the observation; candidates cannot justify each other's removal. Suppressed
 sources are still fetched and return automatically as soon as they add coverage or
 a covering source fails. The audit proves that suppression never changes the
-published union.
+published union. The builder, offline rebuild and audit compare each omitted
+source's exact address intervals with the selected coverage after exclusions.
+They convert the union to CIDRs once. The audit independently reads the written
+snapshots and verifies the published bytes and hashes.
 
 ## Exceptions
 
@@ -201,6 +213,29 @@ python scripts/audit_sources.py
 
 A new or changed `github_meta` configuration is recorded as `missing` (static
 protection only) until the next update run fetches it.
+
+## CDN monitoring
+
+`monitor_cloudflare` in [protected.json](protected.json) enables a report-only
+comparison with [Cloudflare's IPv4 ranges](https://www.cloudflare.com/ips-v4/).
+It never changes the blocklist or adds an exception. Shared hosting makes an
+overlap worth reviewing, but does not establish a false positive.
+
+The update fetches the reference in parallel with the feeds. [AUDIT.md](AUDIT.md)
+shows the number of distinct published addresses in those ranges after all
+exclusions and a breakdown by included source. A single address can appear in
+multiple rows. New addresses are measured against the previous published overlap.
+The first successful comparison establishes a baseline. A changed Cloudflare
+range can also change the counts.
+
+`cdn_monitor` in [generated/status.json](generated/status.json) stores the
+reference ranges, their hash, the last successful retrieval, the previous and
+current matches, and `new_matches` as IPs or CIDRs. Use the lookup command below
+to investigate an individual match. The offline audit recomputes the counts and
+changes from the recorded inputs. A failed download produces a warning and
+keeps the last validated reference as `stale`. Without a valid reference the
+status is `missing` and the overlap is unknown. A monitoring outage does not
+prevent publishing healthy feeds.
 
 ## Lookup
 
@@ -307,6 +342,7 @@ produced by the scripts and verified byte for byte.
 | `scripts/audit_sources.py` | exact audit of local or published files |
 | `scripts/rebuild_snapshot.py` | offline rebuild after removing sources |
 | `scripts/lookup_ip.py` | explain why an address is blocked |
+| `scripts/feed_cdn.py` | Cloudflare overlap monitoring and change reporting |
 | `scripts/feed_policy.py`, `feed_freshness.py`, `feed_analysis.py`, `feed_protection.py` | parsing, freshness, interval and protection logic |
 | `tests/` | unit and integration tests |
 

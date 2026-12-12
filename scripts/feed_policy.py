@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 from dataclasses import dataclass
 import hashlib
+import http.client
 import io
 import ipaddress
 import json
@@ -106,8 +107,16 @@ def unchanged_limit(feed: dict):
     return feed.get('max_unchanged_hours', None if feed.get('freshness') else MAX_UNCHANGED_HOURS)
 
 
+class HTTPSRedirect(urllib.request.HTTPRedirectHandler):
+    """Reject downgrades before urllib contacts the next hop."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not newurl.startswith("https://"):
+            raise ValueError("Refusing HTTPS downgrade")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
-    """Requests carrying a secret must not follow redirects to another host."""
+    """Authenticated requests must not follow redirects."""
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         raise ValueError(f"Refusing redirect (HTTP {code})")
 
@@ -119,20 +128,43 @@ def retryable(error: Exception) -> bool:
     return not isinstance(error, (ValueError, UnicodeDecodeError))
 
 
+def read_response(response) -> str:
+    """Read a complete feed within the byte limit, even without Content-Length."""
+    if not response.url.startswith("https://"):
+        raise ValueError("Refusing HTTPS downgrade")
+    if response.status != 200 or response.headers.get("Content-Range") is not None:
+        raise OSError(f"Expected a complete HTTP 200 response, got HTTP {response.status}")
+    lengths = response.headers.get_all("Content-Length", [])
+    encodings = response.headers.get_all("Transfer-Encoding", [])
+    if encodings and (lengths or [v.strip().lower() for v in encodings] != ["chunked"]):
+        raise ValueError("Ambiguous or unsupported transfer encoding")
+    expected = None
+    if lengths:
+        if len(lengths) != 1 or not re.fullmatch(r"[0-9]+", lengths[0].strip()):
+            raise ValueError("Invalid Content-Length")
+        expected = int(lengths[0])
+        if expected > MAX_SOURCE_BYTES:
+            raise ValueError("Source exceeds 64 MiB")
+    content = response.read(MAX_SOURCE_BYTES + 1)
+    if len(content) > MAX_SOURCE_BYTES:
+        raise ValueError("Source exceeds 64 MiB")
+    # HTTPResponse.read(amt) can return a short body without raising IncompleteRead.
+    if expected is not None and len(content) != expected:
+        raise http.client.IncompleteRead(content, expected - len(content))
+    return content.decode("utf-8-sig", errors="strict")
+
+
 def download(url: str, timeout: float = 30, retries: int = len(RETRY_DELAYS), headers: dict | None = None,
              data: bytes | None = None, redirects: bool = True) -> str:
-    open_url = urllib.request.urlopen if redirects else urllib.request.build_opener(NoRedirect).open
+    if not url.startswith("https://"):
+        raise ValueError("Expected an HTTPS URL")
+    open_url = urllib.request.build_opener(HTTPSRedirect if redirects else NoRedirect).open
     for attempt in range(retries + 1):
         try:
             request = urllib.request.Request(url, data=data, headers={"User-Agent": "skynet-filter-list/3.0", **(headers or {})},
                                              method="POST" if data is not None else "GET")
             with open_url(request, timeout=timeout) as response:
-                if not response.url.startswith("https://"):
-                    raise ValueError("Refusing HTTPS downgrade")
-                content = response.read(MAX_SOURCE_BYTES + 1)
-            if len(content) > MAX_SOURCE_BYTES:
-                raise ValueError("Source exceeds 64 MiB")
-            return content.decode("utf-8-sig", errors="strict")
+                return read_response(response)
         except Exception as error:
             if attempt == retries or not retryable(error):
                 raise
@@ -157,6 +189,21 @@ def fetch_feed(fetch, feed: dict) -> str:
     return download(feed['url'], timeout=60, headers=headers, data=data, redirects=False)
 
 
+def threatfox_host(ioc, confidence) -> str:
+    """Validate the entire indicator before applying the confidence threshold."""
+    if not isinstance(ioc, str) or type(confidence) is not int or not 0 <= confidence <= 100:
+        raise ValueError("Invalid ThreatFox indicator or confidence")
+    host, sep, port = ioc.rpartition(':')
+    if not sep or not re.fullmatch(r'[0-9]{1,5}', port) or not 1 <= int(port) <= 65535:
+        raise ValueError("Invalid ThreatFox port")
+    try:
+        if host.startswith('[') and host.endswith(']') and '%' not in host:
+            return str(ipaddress.IPv6Address(host[1:-1]))
+        return str(ipaddress.IPv4Address(host))
+    except ValueError as error:
+        raise ValueError("Invalid ThreatFox host") from error
+
+
 def threatfox_api_rows(body: str, feed: dict) -> str:
     """ThreatFox API `get_iocs` JSON -> one address per ip:port IOC, filtered by
     confidence. The API returns every IOC type; only ip:port is used, and any
@@ -172,12 +219,10 @@ def threatfox_api_rows(body: str, feed: dict) -> str:
             raise ValueError('Invalid ThreatFox API row')
         if row['ioc_type'] != 'ip:port':
             continue
-        ioc, confidence = row.get('ioc'), row.get('confidence_level')
-        if (not isinstance(ioc, str) or ':' not in ioc or isinstance(confidence, bool)
-                or not isinstance(confidence, int)):
-            raise ValueError(f'Invalid ThreatFox API row: {str(ioc)[:60]}')
+        confidence = row.get('confidence_level')
+        host = threatfox_host(row.get('ioc'), confidence)
         if confidence >= minimum:
-            selected.append(ioc.rsplit(':', 1)[0].strip('[]'))
+            selected.append(host)
     return '\n'.join(selected)
 
 
@@ -187,11 +232,13 @@ def threatfox_rows(body: str, feed: dict) -> str:
     lines = [line for line in body.splitlines() if line.strip() and not line.lstrip().startswith('#')]
     minimum = feed.get('min_confidence', 75)
     selected = []
-    for row in csv.reader(lines, skipinitialspace=True):
-        if len(row) < 10 or row[3] != 'ip:port' or not row[9].isdigit() or ':' not in row[2]:
-            raise ValueError(f'Invalid ThreatFox row: {row[:4]}')
-        if int(row[9]) >= minimum:
-            selected.append(row[2].rsplit(':', 1)[0].strip('[]'))
+    for row in csv.reader(lines, skipinitialspace=True, strict=True):
+        if len(row) < 10 or row[3] != 'ip:port' or not re.fullmatch(r'[0-9]{1,3}', row[9]):
+            raise ValueError("Invalid ThreatFox CSV row")
+        confidence = int(row[9])
+        host = threatfox_host(row[2], confidence)
+        if confidence >= minimum:
+            selected.append(host)
     return '\n'.join(selected)
 
 
@@ -208,7 +255,8 @@ def parse(body: str, feed: dict, *, published: bool = False) -> Parsed:
         body = '\n'.join(row['cidr'] for row in rows if 'cidr' in row)
     is_csv = not published and feed.get("parser") == "csv"
     rows = csv.reader(io.StringIO(body)) if is_csv else ([s] for s in body.splitlines())
-    allowed = set(feed.get("allowed_special", []))
+    allowed = {ipaddress.IPv4Network(n) for n in feed.get("allowed_special", [])}
+    hosts_only = feed.get('parser') in ('threatfox_api', 'threatfox_csv')
     for index, row in enumerate(rows):
         if not row or not row[0].strip() or row[0].lstrip().startswith(("#", ";", "!")):
             continue
@@ -224,10 +272,12 @@ def parse(body: str, feed: dict, *, published: bool = False) -> Parsed:
             result.ipv6 += 1
             continue
         # Check before filtering special ranges; never silently discard a /0.
-        if str(network) not in allowed and network.prefixlen < 12:
+        if hosts_only and network.prefixlen != 32:
+            raise ValueError("ThreatFox snapshots must contain individual hosts")
+        if network.prefixlen < 12 and network not in allowed:
             raise ValueError(f"Dangerously broad network: {network}")
         start, end = int(network.network_address), int(network.broadcast_address)
-        if str(network) not in allowed and any(start <= hi and end >= lo for lo, hi in SPECIAL_BOUNDS):
+        if any(start <= hi and end >= lo for lo, hi in SPECIAL_BOUNDS) and network not in allowed:
             result.excluded_special += 1
             continue
         result.networks.add(network)
@@ -246,14 +296,28 @@ def parse(body: str, feed: dict, *, published: bool = False) -> Parsed:
     return result
 
 
+def intervals(networks):
+    """Sorted, disjoint inclusive IPv4 ranges. Merge adjacency without expanding CIDRs."""
+    result = []
+    for start, end in sorted((int(n.network_address), int(n.broadcast_address)) for n in networks):
+        if result and start <= result[-1][1] + 1:
+            result[-1] = (result[-1][0], max(end, result[-1][1]))
+        else:
+            result.append((start, end))
+    return result
+
+
+def address_count(ranges):
+    return sum(end - start + 1 for start, end in ranges)
+
+
+def public_intervals(networks, feed):
+    allowed = {ipaddress.IPv4Network(n) for n in feed.get("allowed_special", [])}
+    return intervals((n for n in networks if n not in allowed) if allowed else networks)
+
+
 def metrics(networks: set[ipaddress.IPv4Network], feed: dict) -> dict:
-    # Intentional bogons must not hide an increase in public coverage.
-    allowed = set(feed.get("allowed_special", []))
-    public = (n for n in networks if str(n) not in allowed)
-    return {
-        "entries": len(networks),
-        "public_addresses": sum(n.num_addresses for n in ipaddress.collapse_addresses(public)),
-    }
+    return {"entries": len(networks), "public_addresses": address_count(public_intervals(networks, feed))}
 
 
 def serialize(networks: set[ipaddress.IPv4Network]) -> str:

@@ -5,17 +5,7 @@ import ipaddress
 import json
 from pathlib import Path
 
-from feed_policy import SPECIAL
-
-
-def intervals(networks):
-    result = []
-    for start, end in sorted((int(n.network_address), int(n.broadcast_address)) for n in networks):
-        if result and start <= result[-1][1] + 1:
-            result[-1] = (result[-1][0], max(end, result[-1][1]))
-        else:
-            result.append((start, end))
-    return result
+from feed_policy import SPECIAL, address_count, intervals, public_intervals
 
 
 SPECIAL_INTERVALS = intervals(SPECIAL)
@@ -41,19 +31,14 @@ def subtract(base, exclusions):
     return result
 
 
-def address_count(ranges):
-    return sum(end - start + 1 for start, end in ranges)
-
-
 def to_networks(ranges):
     return {n for start, end in ranges for n in ipaddress.summarize_address_range(
         ipaddress.IPv4Address(start), ipaddress.IPv4Address(end))}
 
 
 def turnover(current, previous, feed):
-    allowed = set(feed.get('allowed_special', []))
-    old = intervals(n for n in previous if str(n) not in allowed)
-    new = intervals(n for n in current if str(n) not in allowed)
+    old = public_intervals(previous, feed)
+    new = public_intervals(current, feed)
     added, removed = address_count(subtract(new, old)), address_count(subtract(old, new))
     return {'added_addresses': added, 'removed_addresses': removed,
             'added_ratio': added / max(1, address_count(new)),
@@ -82,14 +67,27 @@ def load_allowlist(root: Path, now: datetime, read=None):
     return active, expired
 
 
-def combine(network_sets, exceptions, protected=()):
+def combine(network_sets, exceptions, protected=(), *, omitted=()):
     """Published union: never contains special-use space, even if a source may
     (e.g. FireHOL level1 fullbogons via allowed_special). Routers would otherwise
     receive RFC1918, CGNAT, loopback or multicast ranges as block rules.
     Protected infrastructure (protected.json, GitHub meta) is removed as well."""
     union = intervals(n for networks in network_sets for n in networks)
     excluded = intervals([*(ipaddress.ip_network(item['cidr']) for item in exceptions), *SPECIAL, *protected])
-    return to_networks(subtract(union, excluded))
+    published = subtract(union, excluded)
+    # The full union equals the selected union iff each omitted contribution is
+    # already covered. Compare exact ranges before the single CIDR conversion.
+    for networks in omitted:
+        if subtract(subtract(intervals(networks), excluded), published):
+            raise ValueError('Redundancy suppression would lose coverage')
+    return to_networks(published)
+
+
+def verified_combination(networks, records, exceptions, protected):
+    selected, omitted = [], []
+    for name, nets in networks.items():
+        (selected if records[name]['included'] else omitted).append(nets)
+    return combine(selected, exceptions, protected, omitted=omitted)
 
 
 def protection_effect(networks, exceptions, protected, included):
