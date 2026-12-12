@@ -373,6 +373,10 @@ produced by the scripts and verified byte for byte.
   - The workflow now fails only for new problems; known ones are warnings, and
     sources disabled for 7 days get a GitHub issue. Downloads retry with backoff.
 
+- **2026-12-12**: `interserver-iprbl` now uses `allow_ipv6`: upstream started
+  listing one IPv6 address on 2026-12-09, which disabled the source on
+  2026-12-11. IPv6 entries are dropped; the IPv4 entries are kept.
+
 Deliberately not included: dedicated Tor exit lists, VoIP/PBX feeds, broad scanner
 lists, FireHOL level 4 and IPsum level 1 (higher false-positive risk).
 
