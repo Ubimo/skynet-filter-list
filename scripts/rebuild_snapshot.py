@@ -17,7 +17,6 @@ from feed_policy import ROOT, atomic_write, digest, load_feeds, parse
 from feed_analysis import address_count, intervals, subtract, verified_combination
 from update_ipv4_feeds import combined_body, load_state, protection_record, render_report
 from feed_protection import load_protected, protected_networks, read_github_snapshot
-from feed_cdn import CLOUDFLARE_URL, monitor_record
 
 
 def rebuild(root: Path = ROOT) -> list[str]:
@@ -82,12 +81,6 @@ def rebuild(root: Path = ROOT) -> list[str]:
                          'public_addresses': sum(n.num_addresses for n in combined)}
     state.pop('combined_anomaly', None)  # from the removed size limits
     state['protection'] = protection_record(shield, github, networks, exceptions, protected, state['sources'])
-    monitor = state.pop('cdn_monitor', {})
-    if shield['monitor_cloudflare']:
-        reference = monitor.get('reference') or {
-            'url': CLOUDFLARE_URL, 'status': 'missing', 'last_success': None,
-            'ranges': [], 'sha256': None, 'error': 'Awaiting first refresh'}
-        state['cdn_monitor'] = monitor_record(reference, monitor.get('previous_matches'), state, networks, combined)
     atomic_write(root / 'generated/combined.ipv4', body)
     atomic_write(root / 'generated/status.json', json.dumps(state, indent=2) + '\n')
     atomic_write(root / 'AUDIT.md', render_report(feeds, state))

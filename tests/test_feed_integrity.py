@@ -1,9 +1,8 @@
-"""Regression tests for feed transport, host-only IOCs, coverage and CDN reporting."""
+"""Regression tests for feed transport, host-only IOCs and coverage."""
 from datetime import timedelta
 import http.client
 import io
 import ipaddress
-import json
 import os
 from pathlib import Path
 import sys
@@ -13,9 +12,7 @@ import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from feed_analysis import combine, verified_combination
-from feed_cdn import CLOUDFLARE_URL
 from feed_policy import HTTPSRedirect, NoRedirect, download, parse
-from rebuild_snapshot import rebuild
 from update_ipv4_feeds import meta_fetcher, refresh_one
 import test_ipv4_feeds as fixtures
 from test_ipv4_feeds import FEED, NOW
@@ -139,96 +136,3 @@ class CoverageTests(unittest.TestCase):
         protected = [ipaddress.IPv4Network('8.8.4.3/32')]
         self.assertEqual(verified_combination(networks, records, exceptions, protected),
                          combine(networks.values(), exceptions, protected))
-
-
-class MonitorTests(unittest.TestCase):
-    setUp = fixtures.UpdateTests.setUp
-    run_update = fixtures.UpdateTests.run_update
-    result = fixtures.UpdateTests.result
-    audit = fixtures.UpdateTests.audit
-    reference = '8.8.4.0/24\n9.9.9.0/24\n1.1.1.0/24\n4.4.4.0/24\n'
-
-    def configure(self):
-        config = {'monitor_cloudflare': True, 'networks': [{'cidr': '8.8.4.2/32', 'reason': 'test'}]}
-        (self.root / 'protected.json').write_text(json.dumps(config))
-        (self.root / 'allowlist.json').write_text(json.dumps([
-            {'cidr': '8.8.4.1/32', 'reason': 'test', 'expires_at': (NOW + timedelta(days=1)).isoformat()}]))
-
-    def refresh(self, hour, reference, extra=''):
-        bodies = {FEED['url']: '8.8.4.0/30\n' + extra, self.feeds[1]['url']: '8.8.4.3\n5.5.5.5\n',
-                  CLOUDFLARE_URL: reference}
-        now = NOW + timedelta(hours=hour)
-        self.assertFalse(self.run_update(now, bodies))
-        self.audit(now)
-        return json.loads((self.root / 'generated/status.json').read_text()).get('cdn_monitor')
-
-    def test_overlap_is_observational_deduplicated_and_after_exclusions(self):
-        self.configure()
-        (self.root / 'protected.json').write_text(json.dumps({'networks': [{'cidr': '8.8.4.2/32', 'reason': 'test'}]}))
-        self.assertIsNone(self.refresh(0, self.reference))
-        path = self.root / 'generated/combined.ipv4'
-        original = path.read_bytes()
-        self.configure()
-        rebuild(self.root)
-        self.audit()
-        first = self.refresh(1, self.reference)
-        self.assertEqual(original, path.read_bytes())
-        self.assertEqual(first['addresses'], 2)
-        self.assertEqual(first['matches'], ['8.8.4.0', '8.8.4.3'])
-        self.assertIsNone(first['previous_matches'])
-        self.assertEqual(first['new_addresses'], 0)
-        self.assertEqual(first['by_source']['one']['addresses'], 2)
-        self.assertEqual(first['by_source']['two']['addresses'], 1)
-        second = self.refresh(2, self.reference, '8.8.4.4/31\n')
-        self.assertEqual((second['addresses'], second['new_addresses'], second['removed_addresses']), (4, 2, 0))
-        self.assertEqual(second['new_matches'], ['8.8.4.4/31'])
-        self.assertEqual(second['by_source']['one']['new'], 2)
-        self.assertEqual(second['by_source']['two']['new'], 0)
-        rebuild(self.root)
-        self.audit(NOW + timedelta(hours=2))
-        self.assertEqual(second, json.loads((self.root / 'generated/status.json').read_text())['cdn_monitor'])
-        self.assertEqual(self.refresh(3, self.reference)['removed_addresses'], 2)
-
-    def test_reference_failure_warns_and_recovers_without_changing_list(self):
-        self.configure()
-        missing = self.refresh(0, OSError('offline'))
-        self.assertEqual(missing['reference']['status'], 'missing')
-        self.assertIsNone(missing['addresses'])
-        path = self.root / 'generated/combined.ipv4'
-        original = path.read_bytes()
-        first = self.refresh(1, self.reference)
-        for hour, bad in enumerate((OSError('offline'), '', self.reference + '10.0.0.0/8\n',
-                                    self.reference + 'bad\n', self.reference + '1.1.1.0/24\n'), 2):
-            stale = self.refresh(hour, bad)
-            self.assertEqual(stale['reference']['status'], 'stale')
-            self.assertEqual(stale['reference']['last_success'], first['reference']['last_success'])
-            self.assertEqual(stale['addresses'], 2)
-            self.assertFalse(self.result()['alert'])
-            self.assertIn('Cloudflare', self.result()['warnings'][0])
-            self.assertEqual(original, path.read_bytes())
-        self.assertEqual(self.refresh(8, self.reference)['reference']['status'], 'ok')
-        self.assertFalse(self.result()['warnings'])
-
-    def test_audit_recomputes_counts_and_checks_reference_hash(self):
-        self.configure()
-        self.refresh(0, self.reference)
-        path = self.root / 'generated/status.json'
-        original = path.read_text()
-        for key in ('addresses', 'reference'):
-            state = json.loads(original)
-            if key == 'reference':
-                state['cdn_monitor']['reference']['sha256'] = 'bad'
-            else:
-                state['cdn_monitor']['addresses'] += 1
-            path.write_text(json.dumps(state))
-            with self.assertRaisesRegex(ValueError, 'CDN'):
-                self.audit()
-
-    def test_zero_overlap_is_distinct_from_missing_and_configuration_is_checked(self):
-        self.configure()
-        no_hits = self.refresh(0, self.reference.replace('8.8.4.', '8.8.5.'))
-        self.assertEqual((no_hits['addresses'], no_hits['matches']), (0, []))
-        self.assertEqual(self.refresh(1, self.reference)['new_addresses'], 2)
-        (self.root / 'protected.json').write_text('{"monitor_cloudflare": "false"}')
-        with self.assertRaisesRegex(ValueError, 'boolean'):
-            self.audit(NOW + timedelta(hours=1))

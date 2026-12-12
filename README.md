@@ -214,29 +214,6 @@ python scripts/audit_sources.py
 A new or changed `github_meta` configuration is recorded as `missing` (static
 protection only) until the next update run fetches it.
 
-## CDN monitoring
-
-`monitor_cloudflare` in [protected.json](protected.json) enables a report-only
-comparison with [Cloudflare's IPv4 ranges](https://www.cloudflare.com/ips-v4/).
-It never changes the blocklist or adds an exception. Shared hosting makes an
-overlap worth reviewing, but does not establish a false positive.
-
-The update fetches the reference in parallel with the feeds. [AUDIT.md](AUDIT.md)
-shows the number of distinct published addresses in those ranges after all
-exclusions and a breakdown by included source. A single address can appear in
-multiple rows. New addresses are measured against the previous published overlap.
-The first successful comparison establishes a baseline. A changed Cloudflare
-range can also change the counts.
-
-`cdn_monitor` in [generated/status.json](generated/status.json) stores the
-reference ranges, their hash, the last successful retrieval, the previous and
-current matches, and `new_matches` as IPs or CIDRs. Use the lookup command below
-to investigate an individual match. The offline audit recomputes the counts and
-changes from the recorded inputs. A failed download produces a warning and
-keeps the last validated reference as `stale`. Without a valid reference the
-status is `missing` and the overlap is unknown. A monitoring outage does not
-prevent publishing healthy feeds.
-
 ## Lookup
 
 To find out why an address is blocked or protected (offline, no network requests):
@@ -342,7 +319,6 @@ produced by the scripts and verified byte for byte.
 | `scripts/audit_sources.py` | exact audit of local or published files |
 | `scripts/rebuild_snapshot.py` | offline rebuild after removing sources |
 | `scripts/lookup_ip.py` | explain why an address is blocked |
-| `scripts/feed_cdn.py` | Cloudflare overlap monitoring and change reporting |
 | `scripts/feed_policy.py`, `feed_freshness.py`, `feed_analysis.py`, `feed_protection.py` | parsing, freshness, interval and protection logic |
 | `tests/` | unit and integration tests |
 

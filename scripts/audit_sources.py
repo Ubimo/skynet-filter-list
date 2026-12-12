@@ -14,7 +14,6 @@ from update_ipv4_feeds import combined_body, protection_record, render_report
 from feed_analysis import load_allowlist, overlaps, overlaps_special, verified_combination
 from feed_protection import load_protected, protected_networks, read_github_snapshot
 from feed_freshness import fallback_fresh
-from feed_cdn import monitor_record
 
 
 def validate(root: Path = ROOT, *, now: datetime | None = None, read=None, allow_pending: bool = False) -> None:
@@ -115,12 +114,6 @@ def validate(root: Path = ROOT, *, now: datetime | None = None, read=None, allow
         expected['public_addresses'] = sum(n.num_addresses for n in combined)
     if state['combined'] != expected:
         raise ValueError('Combined hash/count mismatch')
-    monitor = state.get('cdn_monitor')
-    if shield['monitor_cloudflare'] != (monitor is not None):
-        raise ValueError('CDN monitor differs from protected.json')
-    if monitor is not None and monitor != monitor_record(
-            monitor['reference'], monitor.get('previous_matches'), state, networks, combined):
-        raise ValueError('CDN overlap differs from published coverage')
     if read("AUDIT.md") != render_report(feeds, state):
         raise ValueError("AUDIT.md is not synchronized with status.json")
     print(f"Validated {len(active)} usable sources, {len(combined)} combined entries; exact coverage, exceptions, hashes and report match")

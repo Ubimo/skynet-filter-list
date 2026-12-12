@@ -15,7 +15,6 @@ from feed_policy import (
 from feed_analysis import load_allowlist, protection_effect, select_sources, turnover, verified_combination
 from feed_protection import GITHUB_SNAPSHOT, load_protected, protected_networks, read_github_snapshot, refresh_github
 from feed_freshness import StaleSourceError, fallback_fresh, metadata
-from feed_cdn import monitor_record, refresh_reference, report_lines
 
 
 def timestamp(now: datetime) -> str:
@@ -142,7 +141,6 @@ def render_report(feeds: list[dict], state: dict) -> str:
         lines.append(f"| [{feed['name']}]({feed['url']}) | {r['status']} | {r.get('included', False)} | "
                      f"{r.get('metrics', {}).get('entries', 0)} | {provider_date or 'unknown'} | "
                      f"{r.get('last_success') or 'never'} |")
-    lines += report_lines(state.get('cdn_monitor'))
     lines += ['', '## Automatic redundancy observation', '',
               '| Candidate | Zero-contribution days | Additional addresses | Suppressed |',
               '|---|---:|---:|---|']
@@ -203,10 +201,7 @@ def update(root: Path = ROOT, *, now: datetime | None = None, fetch=download, wo
     protected = protected_networks(shield, read_github_snapshot(root, github))
     if github is not None:
         print(f"protection github_meta: {github['status']}" + (f" ({github['error']})" if github['error'] else ""))
-    last_monitor = previous.get('cdn_monitor')
     with ThreadPoolExecutor(max_workers=workers) as executor:
-        if shield['monitor_cloudflare']:
-            cdn = executor.submit(refresh_reference, fetch, last_monitor, now)
         results = list(executor.map(
             lambda feed: refresh_one(root, feed, previous["sources"].get(feed["name"], {}), now, fetch), feeds,
         ))
@@ -240,14 +235,6 @@ def update(root: Path = ROOT, *, now: datetime | None = None, fetch=download, wo
     state['combined'] = {'entries': len(combined), 'sha256': digest(body), 'public_addresses': public}
     state['allowlist_active'], state['allowlist_expired'] = exceptions, expired
     state['protection'] = protection_record(shield, github, networks, exceptions, protected, state['sources'])
-    if shield['monitor_cloudflare']:
-        reference = cdn.result()
-        previous_matches = last_monitor.get('matches') if last_monitor else None
-        monitor = monitor_record(reference, previous_matches, state, networks, combined)
-        state['cdn_monitor'] = monitor
-        print(f"Cloudflare reference {reference['status']}, overlap {monitor['addresses']}")
-        if reference['status'] != 'ok':
-            warnings.append(f"Cloudflare monitoring {reference['status']} ({reference['error']})")
     if state['protection']['removed_addresses']:
         print(f"protection removed {state['protection']['removed_addresses']} addresses: "
               f"{state['protection']['removed_by_source']}")

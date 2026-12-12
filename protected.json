@@ -1,5 +1,4 @@
 {
-  "monitor_cloudflare": true,
   "networks": [
     {
       "cidr": "185.199.108.0/22",

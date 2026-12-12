@@ -45,11 +45,8 @@ def load_protected(root: Path, read=None) -> dict:
         except FileNotFoundError:
             body = '{}'
     config = json.loads(body)
-    if not isinstance(config, dict) or set(config) - {'networks', 'github_meta', 'monitor_cloudflare'}:
-        raise ValueError('Invalid protected.json configuration')
-    monitor = config.get('monitor_cloudflare', False)
-    if not isinstance(monitor, bool):
-        raise ValueError('monitor_cloudflare must be a boolean')
+    if not isinstance(config, dict) or set(config) - {'networks', 'github_meta'}:
+        raise ValueError('protected.json must be an object with "networks" and optional "github_meta"')
     networks, seen = [], set()
     for item in config.get('networks', []):
         network = ipaddress.ip_network(item['cidr'], strict=True)
@@ -65,7 +62,7 @@ def load_protected(root: Path, read=None) -> dict:
         if (not str(meta.get('url', '')).startswith('https://') or not isinstance(keys, list) or not keys
                 or not all(isinstance(k, str) and k for k in keys) or len(keys) != len(set(keys))):
             raise ValueError('github_meta requires an https:// url and a non-empty list of unique keys')
-    return {'networks': networks, 'github_meta': meta, 'monitor_cloudflare': monitor}
+    return {'networks': networks, 'github_meta': meta}
 
 
 def parse_github_meta(body: str, keys: list[str]) -> set[ipaddress.IPv4Network]:

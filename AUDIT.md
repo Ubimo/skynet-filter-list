@@ -38,24 +38,6 @@ Last success means successful retrieval and validation, not an upstream observat
 | [threatfox-ipport](https://threatfox-api.abuse.ch/api/v1/) | ok | True | 7804 | unknown | 2026-12-12T09:56:11+00:00 |
 | [threatview-high-confidence](https://threatview.io/Downloads/IP-High-Confidence-Feed.txt) | ok | True | 14579 | unknown | 2026-12-12T09:56:11+00:00 |
 
-## Cloudflare overlap monitoring
-
-[IPv4 reference](https://www.cloudflare.com/ips-v4/) · ok · last success 2026-12-12T09:56:11+00:00
-
-Shared addresses are review candidates. Monitoring never exempts or blocks an address.
-
-Published addresses in Cloudflare ranges — 585 (first observation).
-An address can appear under multiple sources. New counts refer to the published union.
-
-| Included source | Addresses | New |
-|---|---:|---:|
-| blocklist-de-export-ips-all | 10 | 0 |
-| firehol-level2 | 10 | 0 |
-| firehol-level3 | 5 | 0 |
-| interserver-iprbl | 570 | 0 |
-
-See `cdn_monitor.new_matches` in [status.json](generated/status.json) for new IPs and CIDRs.
-
 ## Automatic redundancy observation
 
 | Candidate | Zero-contribution days | Additional addresses | Suppressed |
