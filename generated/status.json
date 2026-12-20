@@ -1,89 +1,89 @@
 {
-  "checked_at": "2026-12-19T09:07:06+00:00",
+  "checked_at": "2026-12-20T09:16:40+00:00",
   "sources": {
     "greensnow": {
       "url": "https://blocklist.greensnow.co/greensnow.txt",
       "status": "ok",
-      "last_success": "2026-12-19T09:07:06+00:00",
-      "checked_at": "2026-12-19T09:07:06+00:00",
+      "last_success": "2026-12-20T09:16:40+00:00",
+      "checked_at": "2026-12-20T09:16:40+00:00",
       "metrics": {
-        "entries": 3152,
-        "public_addresses": 3152
+        "entries": 2442,
+        "public_addresses": 2442
       },
       "excluded_ipv6": 0,
       "excluded_special": 0,
       "excluded_invalid": 0,
       "error": null,
       "turnover": {
-        "added_addresses": 714,
-        "removed_addresses": 702,
-        "added_ratio": 0.2265228426395939,
-        "removed_ratio": 0.22356687898089173
+        "added_addresses": 620,
+        "removed_addresses": 1330,
+        "added_ratio": 0.2538902538902539,
+        "removed_ratio": 0.4219543147208122
       },
       "upstream_updated_at": null,
       "upstream_deadline": null,
       "attribution": [],
-      "content_changed_at": "2026-12-19T09:07:06+00:00",
-      "sha256": "ceb7a5d7ebe554fef53e6f57eaf098186c99d59985172f029ed508ab74021e6c",
+      "content_changed_at": "2026-12-20T09:16:40+00:00",
+      "sha256": "04474f418af17b225bbf998adbbb84638a166dfbcbd0ac7a9e21a92b3073858e",
       "included": true
     },
     "binarydefense": {
       "url": "https://www.binarydefense.com/banlist.txt",
       "status": "ok",
-      "last_success": "2026-12-19T09:07:06+00:00",
-      "checked_at": "2026-12-19T09:07:06+00:00",
+      "last_success": "2026-12-20T09:16:40+00:00",
+      "checked_at": "2026-12-20T09:16:40+00:00",
       "metrics": {
-        "entries": 2252,
-        "public_addresses": 2252
+        "entries": 2596,
+        "public_addresses": 2596
       },
       "excluded_ipv6": 0,
       "excluded_special": 0,
       "excluded_invalid": 0,
       "error": null,
       "turnover": {
-        "added_addresses": 361,
+        "added_addresses": 344,
         "removed_addresses": 0,
-        "added_ratio": 0.1603019538188277,
+        "added_ratio": 0.1325115562403698,
         "removed_ratio": 0.0
       },
       "upstream_updated_at": null,
       "upstream_deadline": null,
       "attribution": [],
-      "content_changed_at": "2026-12-19T09:07:06+00:00",
-      "sha256": "1fc8c2faeca106802b4ebce85729d33f8d083bc9a1e8fab5dab27e6be17e14d8",
+      "content_changed_at": "2026-12-20T09:16:40+00:00",
+      "sha256": "d607eb6240af30aa31b54486bd9fdf49016b605435cd63d5904ff86f62f73a09",
       "included": true
     },
     "firehol-blocklist-net-ua": {
       "url": "https://iplists.firehol.org/files/blocklist_net_ua.ipset",
       "status": "ok",
-      "last_success": "2026-12-19T09:07:06+00:00",
-      "checked_at": "2026-12-19T09:07:06+00:00",
+      "last_success": "2026-12-20T09:16:40+00:00",
+      "checked_at": "2026-12-20T09:16:40+00:00",
       "metrics": {
-        "entries": 202301,
-        "public_addresses": 202301
+        "entries": 202524,
+        "public_addresses": 202524
       },
       "excluded_ipv6": 0,
       "excluded_special": 0,
       "excluded_invalid": 0,
       "error": null,
       "turnover": {
-        "added_addresses": 3713,
-        "removed_addresses": 3412,
-        "added_ratio": 0.018353839081368853,
-        "removed_ratio": 0.016891089108910892
+        "added_addresses": 3115,
+        "removed_addresses": 2892,
+        "added_ratio": 0.015380893128715609,
+        "removed_ratio": 0.01429552992817633
       },
       "upstream_updated_at": null,
       "upstream_deadline": null,
       "attribution": [],
-      "content_changed_at": "2026-12-19T09:07:06+00:00",
-      "sha256": "fe7075c6db9e209eb4fa75963dbeed1bd3258f2135cceb09fffdab1caea25e8e",
+      "content_changed_at": "2026-12-20T09:16:40+00:00",
+      "sha256": "7e7f5a33a19e01775ce0fc5a9097e7be293a5f4ded6efd5c857b0df049f02409",
       "included": true
     },
     "cins-army": {
       "url": "https://cinsscore.com/list/ci-badguys.txt",
       "status": "ok",
-      "last_success": "2026-12-19T09:07:06+00:00",
-      "checked_at": "2026-12-19T09:07:06+00:00",
+      "last_success": "2026-12-20T09:16:40+00:00",
+      "checked_at": "2026-12-20T09:16:40+00:00",
       "metrics": {
         "entries": 15000,
         "public_addresses": 15000
@@ -93,75 +93,75 @@
       "excluded_invalid": 0,
       "error": null,
       "turnover": {
-        "added_addresses": 3649,
-        "removed_addresses": 3649,
-        "added_ratio": 0.24326666666666666,
-        "removed_ratio": 0.24326666666666666
+        "added_addresses": 4044,
+        "removed_addresses": 4044,
+        "added_ratio": 0.2696,
+        "removed_ratio": 0.2696
       },
       "upstream_updated_at": null,
       "upstream_deadline": null,
       "attribution": [],
-      "content_changed_at": "2026-12-19T09:07:06+00:00",
-      "sha256": "01f09a382383119ed54d62a13062bd025bc4dbe26bcd7f114eb397d21e3c6ddf",
+      "content_changed_at": "2026-12-20T09:16:40+00:00",
+      "sha256": "c3a57fb11944d933c1349fc245a9cab0ae4b354440fbf1eb6f0f817b095802ff",
       "included": true
     },
     "firehol-cybercrime": {
       "url": "https://iplists.firehol.org/files/cybercrime.ipset",
       "status": "ok",
-      "last_success": "2026-12-19T09:07:06+00:00",
-      "checked_at": "2026-12-19T09:07:06+00:00",
+      "last_success": "2026-12-20T09:16:40+00:00",
+      "checked_at": "2026-12-20T09:16:40+00:00",
       "metrics": {
-        "entries": 562,
-        "public_addresses": 562
+        "entries": 566,
+        "public_addresses": 566
       },
       "excluded_ipv6": 0,
       "excluded_special": 0,
       "excluded_invalid": 0,
       "error": null,
       "turnover": {
-        "added_addresses": 3,
+        "added_addresses": 4,
         "removed_addresses": 0,
-        "added_ratio": 0.005338078291814947,
+        "added_ratio": 0.007067137809187279,
         "removed_ratio": 0.0
       },
-      "upstream_updated_at": "2026-12-19T02:37:36+00:00",
-      "upstream_deadline": "2026-12-26T02:37:36+00:00",
+      "upstream_updated_at": "2026-12-20T03:28:49+00:00",
+      "upstream_deadline": "2026-12-27T03:28:49+00:00",
       "attribution": [],
-      "content_changed_at": "2026-12-19T09:07:06+00:00",
-      "sha256": "3edcbaa0123c3d651e8be5901bf227ca19ff43bf7b3a6de115da3b8cffcb6faf",
+      "content_changed_at": "2026-12-20T09:16:40+00:00",
+      "sha256": "fe27b0d871f77f66c9e8ab9c6e643da82cd44a47a2be6b5608fa37f4692c2653",
       "included": true
     },
     "firehol-dshield-1d": {
       "url": "https://iplists.firehol.org/files/dshield_1d.netset",
       "status": "ok",
-      "last_success": "2026-12-19T09:07:06+00:00",
-      "checked_at": "2026-12-19T09:07:06+00:00",
+      "last_success": "2026-12-20T09:16:40+00:00",
+      "checked_at": "2026-12-20T09:16:40+00:00",
       "metrics": {
-        "entries": 30,
-        "public_addresses": 7936
+        "entries": 26,
+        "public_addresses": 6656
       },
       "excluded_ipv6": 0,
       "excluded_special": 0,
       "excluded_invalid": 0,
       "error": null,
       "turnover": {
-        "added_addresses": 768,
-        "removed_addresses": 768,
-        "added_ratio": 0.0967741935483871,
-        "removed_ratio": 0.0967741935483871
+        "added_addresses": 1280,
+        "removed_addresses": 2560,
+        "added_ratio": 0.19230769230769232,
+        "removed_ratio": 0.3225806451612903
       },
-      "upstream_updated_at": "2026-12-19T02:14:29+00:00",
-      "upstream_deadline": "2026-12-26T02:14:29+00:00",
+      "upstream_updated_at": "2026-12-19T20:29:44+00:00",
+      "upstream_deadline": "2026-12-26T20:29:44+00:00",
       "attribution": [],
-      "content_changed_at": "2026-12-19T09:07:06+00:00",
-      "sha256": "e92719488272bae5072d096189a6b9ae944a0b96b6150c476d47f87c6c643595",
+      "content_changed_at": "2026-12-20T09:16:40+00:00",
+      "sha256": "30b997e6462b46e6f7caeeab842af63f305ef0b99270c4d73506385b0b5865e5",
       "included": false
     },
     "firehol-et-block": {
       "url": "https://iplists.firehol.org/files/et_block.netset",
       "status": "ok",
-      "last_success": "2026-12-19T09:07:06+00:00",
-      "checked_at": "2026-12-19T09:07:06+00:00",
+      "last_success": "2026-12-20T09:16:40+00:00",
+      "checked_at": "2026-12-20T09:16:40+00:00",
       "metrics": {
         "entries": 1651,
         "public_addresses": 15127045
@@ -171,10 +171,10 @@
       "excluded_invalid": 0,
       "error": null,
       "turnover": {
-        "added_addresses": 8704,
-        "removed_addresses": 4096,
-        "added_ratio": 0.0005753932774048071,
-        "removed_ratio": 0.00027085581510440413
+        "added_addresses": 0,
+        "removed_addresses": 0,
+        "added_ratio": 0.0,
+        "removed_ratio": 0.0
       },
       "upstream_updated_at": "2026-12-18T05:30:01+00:00",
       "upstream_deadline": "2026-12-25T05:30:01+00:00",
@@ -186,8 +186,8 @@
     "firehol-et-compromised": {
       "url": "https://iplists.firehol.org/files/et_compromised.ipset",
       "status": "ok",
-      "last_success": "2026-12-19T09:07:06+00:00",
-      "checked_at": "2026-12-19T09:07:06+00:00",
+      "last_success": "2026-12-20T09:16:40+00:00",
+      "checked_at": "2026-12-20T09:16:40+00:00",
       "metrics": {
         "entries": 1821,
         "public_addresses": 1821
@@ -197,10 +197,10 @@
       "excluded_invalid": 0,
       "error": null,
       "turnover": {
-        "added_addresses": 48,
-        "removed_addresses": 17,
-        "added_ratio": 0.026359143327841845,
-        "removed_ratio": 0.009497206703910615
+        "added_addresses": 0,
+        "removed_addresses": 0,
+        "added_ratio": 0.0,
+        "removed_ratio": 0.0
       },
       "upstream_updated_at": "2026-12-18T22:14:26+00:00",
       "upstream_deadline": "2026-12-25T22:14:26+00:00",
@@ -212,86 +212,86 @@
     "firehol-level1": {
       "url": "https://iplists.firehol.org/files/firehol_level1.netset",
       "status": "ok",
-      "last_success": "2026-12-19T09:07:06+00:00",
-      "checked_at": "2026-12-19T09:07:06+00:00",
+      "last_success": "2026-12-20T09:16:40+00:00",
+      "checked_at": "2026-12-20T09:16:40+00:00",
       "metrics": {
-        "entries": 4620,
-        "public_addresses": 18529601
+        "entries": 4618,
+        "public_addresses": 18528833
       },
       "excluded_ipv6": 0,
       "excluded_special": 1,
       "excluded_invalid": 0,
       "error": null,
       "turnover": {
-        "added_addresses": 2816,
-        "removed_addresses": 7680,
-        "added_ratio": 0.00015197305111966524,
-        "removed_ratio": 0.0004143631877154264
+        "added_addresses": 768,
+        "removed_addresses": 1536,
+        "added_ratio": 4.144891370114891e-05,
+        "removed_ratio": 8.28943915198174e-05
       },
-      "upstream_updated_at": "2026-12-18T23:14:28+00:00",
-      "upstream_deadline": "2026-12-25T23:14:28+00:00",
+      "upstream_updated_at": "2026-12-19T20:55:02+00:00",
+      "upstream_deadline": "2026-12-26T20:55:02+00:00",
       "attribution": [],
-      "content_changed_at": "2026-12-19T09:07:06+00:00",
-      "sha256": "c84a9d6a7fb944857eda47453afec769c4a96ac2ddb65ab72bcfacd3b07da15d",
+      "content_changed_at": "2026-12-20T09:16:40+00:00",
+      "sha256": "71a00cb9776ae8697a4fccaf0d76a980a8c8ec3b122841b8a78f34f7c873278b",
       "included": true
     },
     "firehol-level2": {
       "url": "https://iplists.firehol.org/files/firehol_level2.netset",
       "status": "ok",
-      "last_success": "2026-12-19T09:07:06+00:00",
-      "checked_at": "2026-12-19T09:07:06+00:00",
+      "last_success": "2026-12-20T09:16:40+00:00",
+      "checked_at": "2026-12-20T09:16:40+00:00",
       "metrics": {
-        "entries": 18522,
-        "public_addresses": 35335
+        "entries": 19822,
+        "public_addresses": 35162
       },
       "excluded_ipv6": 0,
       "excluded_special": 0,
       "excluded_invalid": 0,
       "error": null,
       "turnover": {
-        "added_addresses": 5752,
-        "removed_addresses": 6000,
-        "added_ratio": 0.1627847743030989,
-        "removed_ratio": 0.16861984655593965
+        "added_addresses": 8119,
+        "removed_addresses": 8292,
+        "added_ratio": 0.23090267902849668,
+        "removed_ratio": 0.23466817602943257
       },
-      "upstream_updated_at": "2026-12-19T02:37:36+00:00",
-      "upstream_deadline": "2026-12-26T02:37:36+00:00",
+      "upstream_updated_at": "2026-12-20T03:28:48+00:00",
+      "upstream_deadline": "2026-12-27T03:28:48+00:00",
       "attribution": [],
-      "content_changed_at": "2026-12-19T09:07:06+00:00",
-      "sha256": "da1e437b52b6fcac7636060508afcd326da1a938cd36d073faa6a2d48dcc9876",
+      "content_changed_at": "2026-12-20T09:16:40+00:00",
+      "sha256": "b97d96d49baf78fe3b9266788639dabb536bf26705dcc68748898d49f8e64ec8",
       "included": true
     },
     "firehol-level3": {
       "url": "https://iplists.firehol.org/files/firehol_level3.netset",
       "status": "ok",
-      "last_success": "2026-12-19T09:07:06+00:00",
-      "checked_at": "2026-12-19T09:07:06+00:00",
+      "last_success": "2026-12-20T09:16:40+00:00",
+      "checked_at": "2026-12-20T09:16:40+00:00",
       "metrics": {
-        "entries": 14817,
-        "public_addresses": 35388
+        "entries": 14941,
+        "public_addresses": 35597
       },
       "excluded_ipv6": 0,
       "excluded_special": 0,
       "excluded_invalid": 0,
       "error": null,
       "turnover": {
-        "added_addresses": 2554,
-        "removed_addresses": 2898,
-        "added_ratio": 0.07217135752232395,
-        "removed_ratio": 0.0811037725288257
+        "added_addresses": 2462,
+        "removed_addresses": 2253,
+        "added_ratio": 0.06916313172458353,
+        "removed_ratio": 0.0636656493726687
       },
-      "upstream_updated_at": "2026-12-19T05:40:02+00:00",
-      "upstream_deadline": "2026-12-26T05:40:02+00:00",
+      "upstream_updated_at": "2026-12-20T03:24:23+00:00",
+      "upstream_deadline": "2026-12-27T03:24:23+00:00",
       "attribution": [],
-      "content_changed_at": "2026-12-19T09:07:06+00:00",
-      "sha256": "0df51a5a5b46cb4dedc3635592e12a08d97460b87ed90a8231ea57acd54fa3cd",
+      "content_changed_at": "2026-12-20T09:16:40+00:00",
+      "sha256": "e1129c5ca42082d06f6cb794db00efc946bc37d1229c5a97118e2c7ee8608669",
       "included": true
     },
     "spamhaus-drop": {
       "url": "https://www.spamhaus.org/drop/drop_v4.json",
       "status": "ok",
-      "last_success": "2026-12-19T09:07:06+00:00",
-      "checked_at": "2026-12-19T09:07:06+00:00",
+      "last_success": "2026-12-20T09:16:40+00:00",
+      "checked_at": "2026-12-20T09:16:40+00:00",
       "metrics": {
         "entries": 1762,
         "public_addresses": 15122176
@@ -306,250 +306,250 @@
         "added_ratio": 0.0,
         "removed_ratio": 0.0
       },
-      "upstream_updated_at": "2026-12-19T08:26:44+00:00",
-      "upstream_deadline": "2026-12-22T08:26:44+00:00",
+      "upstream_updated_at": "2026-12-18T12:26:44+00:00",
+      "upstream_deadline": "2026-12-21T12:26:44+00:00",
       "attribution": [
         "(c) 2026 The Spamhaus Project SLU",
         "Terms: https://www.spamhaus.org/drop/terms/",
         "Source: https://www.spamhaus.org/drop/drop_v4.json",
-        "Upstream updated: 2026-12-19T08:26:44+00:00"
+        "Upstream updated: 2026-12-18T12:26:44+00:00"
       ],
-      "content_changed_at": "2026-12-19T09:07:06+00:00",
-      "sha256": "77fc50c10cb61bdd2286f1399763df3dd5a6113abc734077f6579efb6bf326d8",
+      "content_changed_at": "2026-12-20T09:16:40+00:00",
+      "sha256": "36e76204b631971bc29b0a6845373d950949b60a98b7c1ae8025b92418a454ce",
       "included": true
     },
     "blocklist-de-strongips": {
       "url": "https://lists.blocklist.de/lists/strongips.txt",
       "status": "ok",
-      "last_success": "2026-12-19T09:07:06+00:00",
-      "checked_at": "2026-12-19T09:07:06+00:00",
+      "last_success": "2026-12-20T09:16:40+00:00",
+      "checked_at": "2026-12-20T09:16:40+00:00",
       "metrics": {
-        "entries": 268,
-        "public_addresses": 268
+        "entries": 269,
+        "public_addresses": 269
       },
       "excluded_ipv6": 0,
       "excluded_special": 0,
       "excluded_invalid": 0,
       "error": null,
       "turnover": {
-        "added_addresses": 2,
-        "removed_addresses": 1,
-        "added_ratio": 0.007462686567164179,
-        "removed_ratio": 0.003745318352059925
+        "added_addresses": 4,
+        "removed_addresses": 3,
+        "added_ratio": 0.01486988847583643,
+        "removed_ratio": 0.011194029850746268
       },
       "upstream_updated_at": null,
       "upstream_deadline": null,
       "attribution": [],
-      "content_changed_at": "2026-12-19T09:07:06+00:00",
-      "sha256": "f0bd2cf66806d3a796cbf40aaf4d5973052a44b4929f6611ccf5c24e9fbd5fd3",
+      "content_changed_at": "2026-12-20T09:16:40+00:00",
+      "sha256": "8adf029bb8a0a06030c3ac68083e2a044598b1ff33e8e324045ea29fdb98811f",
       "included": true
     },
     "ipsum-level2": {
       "url": "https://raw.githubusercontent.com/stamparm/ipsum/master/levels/2.txt",
       "status": "ok",
-      "last_success": "2026-12-19T09:07:06+00:00",
-      "checked_at": "2026-12-19T09:07:06+00:00",
+      "last_success": "2026-12-20T09:16:40+00:00",
+      "checked_at": "2026-12-20T09:16:40+00:00",
       "metrics": {
-        "entries": 44202,
-        "public_addresses": 44202
+        "entries": 42916,
+        "public_addresses": 42916
       },
       "excluded_ipv6": 0,
       "excluded_special": 0,
       "excluded_invalid": 0,
       "error": null,
       "turnover": {
-        "added_addresses": 6639,
-        "removed_addresses": 5915,
-        "added_ratio": 0.15019682367313697,
-        "removed_ratio": 0.13604581627489765
+        "added_addresses": 6073,
+        "removed_addresses": 7359,
+        "added_ratio": 0.14150899431447478,
+        "removed_ratio": 0.1664856793810235
       },
       "upstream_updated_at": null,
       "upstream_deadline": null,
       "attribution": [],
-      "content_changed_at": "2026-12-19T09:07:06+00:00",
-      "sha256": "ee122eda64a7539b25614bb06529ef49cf816229def6a2b33f6dd28751d9adfa",
+      "content_changed_at": "2026-12-20T09:16:40+00:00",
+      "sha256": "0351c03a79612cf62842666ed6894d75caf103cf169b92f865208c6e0bb6c424",
       "included": true
     },
     "interserver-iprbl": {
       "url": "https://sigs.interserver.net/iprbl.txt",
       "status": "ok",
-      "last_success": "2026-12-19T09:07:06+00:00",
-      "checked_at": "2026-12-19T09:07:06+00:00",
+      "last_success": "2026-12-20T09:16:40+00:00",
+      "checked_at": "2026-12-20T09:16:40+00:00",
       "metrics": {
-        "entries": 12714,
-        "public_addresses": 12714
+        "entries": 13069,
+        "public_addresses": 13069
       },
       "excluded_ipv6": 2,
       "excluded_special": 1,
       "excluded_invalid": 0,
       "error": null,
       "turnover": {
-        "added_addresses": 792,
-        "removed_addresses": 161,
-        "added_ratio": 0.06229353468617272,
-        "removed_ratio": 0.0133245055036001
+        "added_addresses": 451,
+        "removed_addresses": 96,
+        "added_ratio": 0.03450914377534624,
+        "removed_ratio": 0.0075507314771118455
       },
       "upstream_updated_at": null,
       "upstream_deadline": null,
       "attribution": [],
-      "content_changed_at": "2026-12-19T09:07:06+00:00",
-      "sha256": "24d7d8108f8db3caaab803303e8094d4482054d01694dc11c2a7bd7ea308f3d0",
+      "content_changed_at": "2026-12-20T09:16:40+00:00",
+      "sha256": "241bb33b4af441ae44a50e8f59eb07c290078131f5f64176b272deb1b7c14efd",
       "included": true
     },
     "blocklist-de-export-ips-all": {
       "url": "https://www.blocklist.de/downloads/export-ips_all.txt",
       "status": "ok",
-      "last_success": "2026-12-19T09:07:06+00:00",
-      "checked_at": "2026-12-19T09:07:06+00:00",
+      "last_success": "2026-12-20T09:16:40+00:00",
+      "checked_at": "2026-12-20T09:16:40+00:00",
       "metrics": {
-        "entries": 25901,
-        "public_addresses": 25901
+        "entries": 27845,
+        "public_addresses": 27845
       },
-      "excluded_ipv6": 394,
+      "excluded_ipv6": 413,
       "excluded_special": 0,
       "excluded_invalid": 0,
       "error": null,
       "turnover": {
-        "added_addresses": 5379,
-        "removed_addresses": 5238,
-        "added_ratio": 0.20767537932898344,
-        "removed_ratio": 0.2033385093167702
+        "added_addresses": 7227,
+        "removed_addresses": 5283,
+        "added_ratio": 0.2595439037529179,
+        "removed_ratio": 0.20396895872746226
       },
       "upstream_updated_at": null,
       "upstream_deadline": null,
       "attribution": [],
-      "content_changed_at": "2026-12-19T09:07:06+00:00",
-      "sha256": "1ced29e78662f1afa2f4d7801f8dab830f450103a61ac1757056fe152732bd2a",
+      "content_changed_at": "2026-12-20T09:16:40+00:00",
+      "sha256": "9c4b64fc30eb0c8b1f426799e5b958fe43ef7685596ee1473aa470e3277f4cba",
       "included": true
     },
     "abuseipdb-s100-30d": {
       "url": "https://raw.githubusercontent.com/borestad/blocklist-abuseipdb/main/abuseipdb-s100-30d.ipv4",
       "status": "ok",
-      "last_success": "2026-12-19T09:07:06+00:00",
-      "checked_at": "2026-12-19T09:07:06+00:00",
+      "last_success": "2026-12-20T09:16:40+00:00",
+      "checked_at": "2026-12-20T09:16:40+00:00",
       "metrics": {
-        "entries": 190275,
-        "public_addresses": 190275
+        "entries": 190552,
+        "public_addresses": 190552
       },
       "excluded_ipv6": 0,
       "excluded_special": 0,
       "excluded_invalid": 0,
       "error": null,
       "turnover": {
-        "added_addresses": 2710,
-        "removed_addresses": 2245,
-        "added_ratio": 0.01424254368676915,
-        "removed_ratio": 0.011827617090774985
+        "added_addresses": 2749,
+        "removed_addresses": 2472,
+        "added_ratio": 0.014426508249716613,
+        "removed_ratio": 0.012991722506897911
       },
-      "upstream_updated_at": "2026-12-19T08:33:42+00:00",
-      "upstream_deadline": "2026-12-22T08:33:42+00:00",
+      "upstream_updated_at": "2026-12-20T09:06:14+00:00",
+      "upstream_deadline": "2026-12-23T09:06:14+00:00",
       "attribution": [],
-      "content_changed_at": "2026-12-19T09:07:06+00:00",
-      "sha256": "cfbd8cbf766f0d732c24f7a638d7be0b9c18f90851c207fb31c51972503bf856",
+      "content_changed_at": "2026-12-20T09:16:40+00:00",
+      "sha256": "95179b49daabd7d5a29fed4c0d3023ac932e55d6436d45896d7c9b96a57f2913",
       "included": true
     },
     "drb-ra-IPC2s-30day": {
       "url": "https://raw.githubusercontent.com/drb-ra/C2IntelFeeds/master/feeds/IPC2s-30day.csv",
       "status": "ok",
-      "last_success": "2026-12-19T09:07:06+00:00",
-      "checked_at": "2026-12-19T09:07:06+00:00",
+      "last_success": "2026-12-20T09:16:40+00:00",
+      "checked_at": "2026-12-20T09:16:40+00:00",
       "metrics": {
-        "entries": 200,
-        "public_addresses": 200
+        "entries": 201,
+        "public_addresses": 201
       },
       "excluded_ipv6": 0,
       "excluded_special": 0,
       "excluded_invalid": 0,
       "error": null,
       "turnover": {
-        "added_addresses": 2,
-        "removed_addresses": 2,
-        "added_ratio": 0.01,
-        "removed_ratio": 0.01
+        "added_addresses": 4,
+        "removed_addresses": 3,
+        "added_ratio": 0.01990049751243781,
+        "removed_ratio": 0.015
       },
       "upstream_updated_at": null,
       "upstream_deadline": null,
       "attribution": [],
-      "content_changed_at": "2026-12-19T09:07:06+00:00",
-      "sha256": "37f40f86ce61b584f2f62ff40ff62b1200576c3ffa0c3e98af00f5c176d61641",
+      "content_changed_at": "2026-12-20T09:16:40+00:00",
+      "sha256": "d6c842835598fafe2de47aa8d11fa4e4262d807a0504d85ac5daceb3aff8de6b",
       "included": true
     },
     "hagezi-tif": {
       "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/ips/tif.txt",
       "status": "ok",
-      "last_success": "2026-12-19T09:07:06+00:00",
-      "checked_at": "2026-12-19T09:07:06+00:00",
+      "last_success": "2026-12-20T09:16:40+00:00",
+      "checked_at": "2026-12-20T09:16:40+00:00",
       "metrics": {
-        "entries": 38673,
-        "public_addresses": 38673
+        "entries": 37002,
+        "public_addresses": 37002
       },
       "excluded_ipv6": 0,
       "excluded_special": 3,
       "excluded_invalid": 0,
       "error": null,
       "turnover": {
-        "added_addresses": 3542,
-        "removed_addresses": 2682,
-        "added_ratio": 0.0915884467199338,
-        "removed_ratio": 0.07092798772908789
+        "added_addresses": 2539,
+        "removed_addresses": 4210,
+        "added_ratio": 0.06861791254526782,
+        "removed_ratio": 0.10886147958524035
       },
       "upstream_updated_at": null,
       "upstream_deadline": null,
       "attribution": [],
-      "content_changed_at": "2026-12-19T09:07:06+00:00",
-      "sha256": "5b2a6f50e059497bcf454004f50452d11d7ce97dabbce3d28d75b4955abfcd00",
+      "content_changed_at": "2026-12-20T09:16:40+00:00",
+      "sha256": "799575abc520399f027bafc9fb6ea68092e00fc9cb208518be99c348911c072a",
       "included": true
     },
     "threatfox-ipport": {
       "url": "https://threatfox-api.abuse.ch/api/v1/",
       "status": "ok",
-      "last_success": "2026-12-19T09:07:06+00:00",
-      "checked_at": "2026-12-19T09:07:06+00:00",
+      "last_success": "2026-12-20T09:16:40+00:00",
+      "checked_at": "2026-12-20T09:16:40+00:00",
       "metrics": {
-        "entries": 5935,
-        "public_addresses": 5935
+        "entries": 5955,
+        "public_addresses": 5955
       },
       "excluded_ipv6": 0,
       "excluded_special": 0,
       "excluded_invalid": 0,
       "error": null,
       "turnover": {
-        "added_addresses": 823,
-        "removed_addresses": 932,
-        "added_ratio": 0.13866891322662173,
-        "removed_ratio": 0.1542025148908008
+        "added_addresses": 560,
+        "removed_addresses": 540,
+        "added_ratio": 0.09403862300587741,
+        "removed_ratio": 0.09098567818028644
       },
       "upstream_updated_at": null,
       "upstream_deadline": null,
       "attribution": [],
-      "content_changed_at": "2026-12-19T09:07:06+00:00",
-      "sha256": "ede2535b825f1255d84f238629b826e51bc1a1f91fcece3d8db1abef1bafa6c2",
+      "content_changed_at": "2026-12-20T09:16:40+00:00",
+      "sha256": "eca21ef836605eb124f0a3068f6d52985072b6185b76172b4eda84502e3a8120",
       "included": true
     },
     "threatview-high-confidence": {
       "url": "https://threatview.io/Downloads/IP-High-Confidence-Feed.txt",
       "status": "ok",
-      "last_success": "2026-12-19T09:07:06+00:00",
-      "checked_at": "2026-12-19T09:07:06+00:00",
+      "last_success": "2026-12-20T09:16:40+00:00",
+      "checked_at": "2026-12-20T09:16:40+00:00",
       "metrics": {
-        "entries": 16442,
-        "public_addresses": 16442
+        "entries": 16146,
+        "public_addresses": 16146
       },
-      "excluded_ipv6": 569,
+      "excluded_ipv6": 432,
       "excluded_special": 6,
       "excluded_invalid": 2,
       "error": null,
       "turnover": {
-        "added_addresses": 7387,
-        "removed_addresses": 8247,
-        "added_ratio": 0.4492762437659652,
-        "removed_ratio": 0.476650098254537
+        "added_addresses": 8210,
+        "removed_addresses": 8506,
+        "added_ratio": 0.508485073702465,
+        "removed_ratio": 0.5173336577058752
       },
       "upstream_updated_at": null,
       "upstream_deadline": null,
       "attribution": [],
-      "content_changed_at": "2026-12-19T09:07:06+00:00",
-      "sha256": "1b03ea15c975cf636f4ffee7770cfb1fb11aecb35c630729182648a53c8c0ea1",
+      "content_changed_at": "2026-12-20T09:16:40+00:00",
+      "sha256": "295050fb2165013e2f8e129f75bb2e57711593db12194e3bcb0edff97f9794e1",
       "included": true
     }
   },
@@ -562,9 +562,9 @@
         "policy_note": "2026-09-28: replaces the FireHOL ciarmy mirror (same CI Army data, ~6h fresher). No provider timestamp; aged by content via max_unchanged_hours."
       },
       "since": null,
-      "last_observed": "2026-12-19T09:07:06+00:00",
+      "last_observed": "2026-12-20T09:16:40+00:00",
       "days": 0,
-      "unique_addresses": 465,
+      "unique_addresses": 1424,
       "suppressed": false
     },
     "firehol-dshield-1d": {
@@ -578,8 +578,8 @@
         "redundancy_candidate": true
       },
       "since": "2026-10-01T10:16:07+00:00",
-      "last_observed": "2026-12-19T09:07:06+00:00",
-      "days": 79,
+      "last_observed": "2026-12-20T09:16:40+00:00",
+      "days": 80,
       "unique_addresses": 0,
       "suppressed": true
     },
@@ -594,8 +594,8 @@
         "redundancy_candidate": true
       },
       "since": "2026-12-19T09:07:06+00:00",
-      "last_observed": "2026-12-19T09:07:06+00:00",
-      "days": 1,
+      "last_observed": "2026-12-20T09:16:40+00:00",
+      "days": 2,
       "unique_addresses": 0,
       "suppressed": false
     },
@@ -609,16 +609,16 @@
         "allow_ipv6": true
       },
       "since": null,
-      "last_observed": "2026-12-19T09:07:06+00:00",
+      "last_observed": "2026-12-20T09:16:40+00:00",
       "days": 0,
-      "unique_addresses": 1976,
+      "unique_addresses": 1638,
       "suppressed": false
     }
   },
   "combined": {
-    "entries": 301624,
-    "sha256": "75c9c402ba421b5410326436fe5c5c2ba6d6e7a6ac6542abe9362c4d52dd9846",
-    "public_addresses": 18916235
+    "entries": 304266,
+    "sha256": "2b8b884630e08f1c3981885903590e528658b4b5c46cbcad0aaec8a86b339d04",
+    "public_addresses": 18918936
   },
   "allowlist_active": [],
   "allowlist_expired": [],
@@ -633,8 +633,8 @@
         "pages"
       ],
       "status": "ok",
-      "last_success": "2026-12-19T09:07:06+00:00",
-      "checked_at": "2026-12-19T09:07:06+00:00",
+      "last_success": "2026-12-20T09:16:40+00:00",
+      "checked_at": "2026-12-20T09:16:40+00:00",
       "error": null,
       "entries": 134,
       "addresses": 11546,
