@@ -10,8 +10,7 @@
   {
     "name": "firehol-blocklist-net-ua",
     "url": "https://iplists.firehol.org/files/blocklist_net_ua.ipset",
-    "max_unchanged_hours": null,
-    "policy_note": "2026-09-28: re-added at the owner's explicit request WITHOUT any age limit. Upstream (blocklist.net.ua, also its original CSV) has not changed since 2026-09-21 19:30 UTC; per the provider's own UNBAN_DATE, 14.1% of entries had expired at review. No freshness policy and max_unchanged_hours disabled on purpose: the list stays until it is removed manually. 2026-10-16: upstream is no longer frozen; content has changed daily since early October 2026 (about 3% turnover per day)."
+    "policy_note": "2026-09-28: re-added at the owner's explicit request WITHOUT any age limit. Upstream (blocklist.net.ua, also its original CSV) has not changed since 2026-09-21 19:30 UTC; per the provider's own UNBAN_DATE, 14.1% of entries had expired at review. No freshness policy and max_unchanged_hours disabled on purpose: the list stays until it is removed manually. 2026-10-16: upstream is no longer frozen; content has changed daily since early October 2026 (about 3% turnover per day). 2026-12-21: opt-out removed; the default content age limit (168 h unchanged) applies again."
   },
   {
     "name": "cins-army",
@@ -103,10 +102,6 @@
     "parser": "spamhaus_json"
   },
   {
-    "name": "blocklist-de-strongips",
-    "url": "https://lists.blocklist.de/lists/strongips.txt"
-  },
-  {
     "name": "ipsum-level2",
     "url": "https://raw.githubusercontent.com/stamparm/ipsum/master/levels/2.txt"
   },
@@ -153,6 +148,10 @@
       "env": "THREATFOX_AUTH_KEY"
     },
     "min_confidence": 0,
+    "retention": {
+      "days": 23,
+      "min_confidence": 75
+    },
     "allow_ipv6": true,
     "policy_note": "2026-11-08: re-added via the authenticated ThreatFox API (get_iocs, IOCs first seen in the last 7 days), at the owner's request with all confidence levels. Auth-Key from the repository secret THREATFOX_AUTH_KEY. 1,741 IPv4 hosts at review, about 1,550 not covered by the other sources. No provider timestamp; aged by content."
   },

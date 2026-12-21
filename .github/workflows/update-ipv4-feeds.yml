@@ -104,7 +104,7 @@ jobs:
             echo "main changed during validation; rerun the workflow on the new tree."
             exit 1
           fi
-          git add -- generated/*.ipv4 generated/status.json filter.list AUDIT.md
+          git add -- generated filter.list AUDIT.md
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

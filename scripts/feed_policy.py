@@ -72,6 +72,13 @@ def load_feeds(root: Path = ROOT) -> list[dict]:
         tolerated = feed.get("max_invalid_rows", 0)
         if isinstance(tolerated, bool) or not isinstance(tolerated, int) or not 0 <= tolerated <= 100:
             raise ValueError(f"Invalid max_invalid_rows: {name}")
+        retention = feed.get("retention")
+        if retention is not None:
+            if (feed.get("parser") != "threatfox_api" or not isinstance(retention, dict)
+                    or set(retention) != {"days", "min_confidence"}
+                    or any(type(value) is not int for value in retention.values())
+                    or not 1 <= retention["days"] <= 90 or not 0 <= retention["min_confidence"] <= 100):
+                raise ValueError(f"Invalid retention: {name}")
         auth = feed.get("auth")
         if auth is not None and (not isinstance(auth, dict) or set(auth) != {"header", "env"}
                                  or not isinstance(auth["header"], str)

@@ -318,32 +318,6 @@
       "sha256": "36e76204b631971bc29b0a6845373d950949b60a98b7c1ae8025b92418a454ce",
       "included": true
     },
-    "blocklist-de-strongips": {
-      "url": "https://lists.blocklist.de/lists/strongips.txt",
-      "status": "ok",
-      "last_success": "2026-12-21T10:27:42+00:00",
-      "checked_at": "2026-12-21T10:27:42+00:00",
-      "metrics": {
-        "entries": 275,
-        "public_addresses": 275
-      },
-      "excluded_ipv6": 0,
-      "excluded_special": 0,
-      "excluded_invalid": 0,
-      "error": null,
-      "turnover": {
-        "added_addresses": 8,
-        "removed_addresses": 2,
-        "added_ratio": 0.02909090909090909,
-        "removed_ratio": 0.007434944237918215
-      },
-      "upstream_updated_at": null,
-      "upstream_deadline": null,
-      "attribution": [],
-      "content_changed_at": "2026-12-21T10:27:42+00:00",
-      "sha256": "33166d4dc017bb02d6bce048bac1d86b3b9e96060ea9d9fb281b220c0cc911dc",
-      "included": true
-    },
     "ipsum-level2": {
       "url": "https://raw.githubusercontent.com/stamparm/ipsum/master/levels/2.txt",
       "status": "ok",
@@ -616,14 +590,14 @@
     }
   },
   "combined": {
-    "entries": 307720,
-    "sha256": "b26520d5e6ae91d2db0eab979061a82870fecb231cf6b565fa10d015b49f8f14",
-    "public_addresses": 18922753
+    "entries": 307719,
+    "sha256": "09ad36e8c5eb32eddcff3506c4cf437c1fe2c00ebb7f21f3d6f3e6151891d51b",
+    "public_addresses": 18922752
   },
   "allowlist_active": [],
   "allowlist_expired": [],
   "protection": {
-    "static_entries": 10,
+    "static_entries": 12,
     "github_meta": {
       "url": "https://api.github.com/meta",
       "keys": [
@@ -640,10 +614,10 @@
       "addresses": 11546,
       "sha256": "52f2142f6fa640ee925837caf787493aa0d9f7dacaeecae74abc90591b0274a2"
     },
-    "removed_addresses": 6,
+    "removed_addresses": 7,
     "removed_by_source": {
       "abuseipdb-s100-30d": 1,
-      "firehol-level3": 5
+      "firehol-level3": 6
     }
   }
 }

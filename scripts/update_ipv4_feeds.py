@@ -15,6 +15,7 @@ from feed_policy import (
 from feed_analysis import load_allowlist, protection_effect, select_sources, turnover, verified_combination
 from feed_protection import GITHUB_SNAPSHOT, load_protected, protected_networks, read_github_snapshot, refresh_github
 from feed_freshness import StaleSourceError, fallback_fresh, metadata
+from feed_retention import history_path, read_history, retain, serialize_history
 
 
 def timestamp(now: datetime) -> str:
@@ -58,6 +59,18 @@ def unchanged_since(previous: dict, sha256: str, now: datetime) -> datetime:
     return now
 
 
+def previous_history(root: Path, feed: dict, previous: dict) -> dict:
+    """A damaged history only costs old retained hosts; it must not stop the source."""
+    recorded = previous.get('retention')
+    if not recorded or previous.get('url') != feed['url']:
+        return {}
+    try:
+        return read_history(lambda path: (root / path).read_text(encoding='utf-8'), feed['name'], recorded)
+    except (ValueError, KeyError, OSError) as error:
+        print(f"{feed['name']}: retention history discarded ({type(error).__name__}: {error})")
+        return {}
+
+
 def refresh_one(root: Path, feed: dict, previous: dict, now: datetime, fetch):
     old = previous_snapshot(root, feed, previous, now)
     name = feed["name"]
@@ -65,6 +78,16 @@ def refresh_one(root: Path, feed: dict, previous: dict, now: datetime, fetch):
         upstream = fetch_feed(fetch, feed)
         meta = metadata(upstream, feed, now)
         parsed = parse(upstream, feed)
+        retention = history_body = None
+        if feed.get('retention'):
+            # Age the source by what it delivers now: expiring retained hosts change
+            # the published snapshot daily even if the upstream itself is frozen.
+            fetched = digest(snapshot_body(parsed.networks, meta))
+            parsed.networks, history, retained = retain(
+                upstream, feed, parsed.networks, previous_history(root, feed, previous), now)
+            history_body = serialize_history(history)
+            retention = {**feed['retention'], 'entries': len(history), 'retained': retained,
+                         'sha256': digest(history_body), 'fetched_sha256': fetched}
         current = metrics(parsed.networks, feed)
         if previous.get("last_success") and old is None:
             raise ValueError("Recorded baseline is missing, corrupt or incompatible with policy")
@@ -72,7 +95,11 @@ def refresh_one(root: Path, feed: dict, previous: dict, now: datetime, fetch):
         churn = turnover(parsed.networks, old[0], feed) if old else None
         body = snapshot_body(parsed.networks, meta)
         sha256 = digest(body)
-        changed = unchanged_since(previous, sha256, now)
+        if retention:
+            seen = {**previous, 'sha256': previous.get('retention', {}).get('fetched_sha256')}
+            changed = unchanged_since(seen, fetched, now)
+        else:
+            changed = unchanged_since(previous, sha256, now)
         limit = unchanged_limit(feed)
         if limit and now - changed > timedelta(hours=limit):
             raise StaleSourceError(
@@ -85,6 +112,11 @@ def refresh_one(root: Path, feed: dict, previous: dict, now: datetime, fetch):
             "error": None, "turnover": churn, **meta,
             "content_changed_at": timestamp(changed), "sha256": sha256,
         }
+        if retention:
+            record['retention'] = retention
+            atomic_write(root / history_path(name), history_body)
+        else:
+            (root / history_path(name)).unlink(missing_ok=True)
         return name, record, body, parsed.networks
     except Exception as error:
         active = (old is not None and now - old[1] <= timedelta(hours=MAX_STALE_HOURS)

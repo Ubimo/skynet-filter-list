@@ -14,6 +14,7 @@ from update_ipv4_feeds import combined_body, protection_record, render_report
 from feed_analysis import load_allowlist, overlaps, overlaps_special, verified_combination
 from feed_protection import load_protected, protected_networks, read_github_snapshot
 from feed_freshness import fallback_fresh
+from feed_retention import verify_history
 
 
 def validate(root: Path = ROOT, *, now: datetime | None = None, read=None, allow_pending: bool = False) -> None:
@@ -72,6 +73,7 @@ def validate(root: Path = ROOT, *, now: datetime | None = None, read=None, allow
             raise ValueError(f"Noncanonical or duplicate entries: {path}")
         if digest(body) != record["sha256"] or metrics(parsed.networks, feed) != record["metrics"]:
             raise ValueError(f"Content/hash/metrics mismatch: {path}")
+        verify_history(read, feed, record, parsed.networks)
         return feed['name'], parsed.networks
 
     with ThreadPoolExecutor(max_workers=8) as executor:

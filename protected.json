@@ -39,6 +39,14 @@
     {
       "cidr": "149.112.112.112/32",
       "reason": "Quad9 public DNS resolver"
+    },
+    {
+      "cidr": "162.159.192.0/23",
+      "reason": "Cloudflare WARP WireGuard endpoints (engage.cloudflareclient.com); the router's WARP tunnel connects here"
+    },
+    {
+      "cidr": "188.114.96.0/22",
+      "reason": "Cloudflare WARP WireGuard endpoints; the router's WARP tunnel connects here"
     }
   ],
   "github_meta": {
