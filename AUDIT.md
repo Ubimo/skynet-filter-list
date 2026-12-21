@@ -5,11 +5,11 @@ Automatically generated; historical notes are in `AUDIT-HISTORY.md`.
 - Checked at: 2026-12-21T21:04:40+00:00
 - Configured sources: 20
 - Contributing sources: 19
-- Combined IPv4/CIDR entries: 311397
+- Combined IPv4/CIDR entries: 311389
 - Active / expired exceptions: 0 / 0
 - Maximum fallback age: 72 hours
-- Protected networks: 12 static + GitHub meta ok (134 ranges, last success 2026-12-21T21:04:40+00:00)
-- Removed by protection: 7 addresses (abuseipdb-s100-30d: 1, firehol-level3: 6)
+- Protected networks: 26 static + GitHub meta ok (134 ranges, last success 2026-12-21T21:04:40+00:00)
+- Removed by protection: 18 addresses (abuseipdb-s100-30d: 1, blocklist-de-export-ips-all: 1, firehol-level2: 2, firehol-level3: 15)
 
 Counts are unique IPv4/CIDR entries per source, not unique addresses across sources.
 Last success means successful retrieval and validation, not an upstream observation date.

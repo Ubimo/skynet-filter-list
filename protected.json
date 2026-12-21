@@ -47,6 +47,62 @@
     {
       "cidr": "188.114.96.0/22",
       "reason": "Cloudflare WARP WireGuard endpoints; the router's WARP tunnel connects here"
+    },
+    {
+      "cidr": "64.233.160.0/19",
+      "reason": "Google service network (goog.json, not Google Cloud): Google Play, Play services, push and updates"
+    },
+    {
+      "cidr": "66.102.0.0/20",
+      "reason": "Google service network (goog.json, not Google Cloud): Google Play, Play services, push and updates"
+    },
+    {
+      "cidr": "74.125.0.0/16",
+      "reason": "Google service network (goog.json, not Google Cloud): Google Play, Play services, push and updates"
+    },
+    {
+      "cidr": "108.177.0.0/17",
+      "reason": "Google service network (goog.json, not Google Cloud): Google Play, Play services, push and updates"
+    },
+    {
+      "cidr": "142.250.0.0/16",
+      "reason": "Google service network (goog.json, not Google Cloud): Google Play, Play services, push and updates"
+    },
+    {
+      "cidr": "142.251.0.0/16",
+      "reason": "Google service network (goog.json, not Google Cloud): Google Play, Play services, push and updates"
+    },
+    {
+      "cidr": "172.217.0.0/16",
+      "reason": "Google service network (goog.json, not Google Cloud): Google Play, Play services, push and updates"
+    },
+    {
+      "cidr": "172.253.0.0/16",
+      "reason": "Google service network (goog.json, not Google Cloud): Google Play, Play services, push and updates"
+    },
+    {
+      "cidr": "173.194.0.0/16",
+      "reason": "Google service network (goog.json, not Google Cloud): Google Play, Play services, push and updates"
+    },
+    {
+      "cidr": "192.178.0.0/16",
+      "reason": "Google service network (goog.json, not Google Cloud): Google Play, Play services, push and updates"
+    },
+    {
+      "cidr": "192.179.0.0/16",
+      "reason": "Google service network (goog.json, not Google Cloud): Google Play, Play services, push and updates"
+    },
+    {
+      "cidr": "209.85.128.0/17",
+      "reason": "Google service network (goog.json, not Google Cloud): Google Play, Play services, push and updates"
+    },
+    {
+      "cidr": "216.58.192.0/19",
+      "reason": "Google service network (goog.json, not Google Cloud): Google Play, Play services, push and updates"
+    },
+    {
+      "cidr": "216.239.32.0/19",
+      "reason": "Google service network (goog.json, not Google Cloud): Google Play, Play services, push and updates"
     }
   ],
   "github_meta": {

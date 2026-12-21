@@ -598,14 +598,14 @@
     }
   },
   "combined": {
-    "entries": 311397,
-    "sha256": "9f37ae75bfee74c012489b1e4622f6a3a5e4bfa6ce14fd41d35a5e872a1c7255",
-    "public_addresses": 18929102
+    "entries": 311389,
+    "sha256": "678038e695c7bed9b48dc41bae684ccc18c85ea60864385d8752f250656c63d4",
+    "public_addresses": 18929091
   },
   "allowlist_active": [],
   "allowlist_expired": [],
   "protection": {
-    "static_entries": 12,
+    "static_entries": 26,
     "github_meta": {
       "url": "https://api.github.com/meta",
       "keys": [
@@ -622,10 +622,12 @@
       "addresses": 11546,
       "sha256": "52f2142f6fa640ee925837caf787493aa0d9f7dacaeecae74abc90591b0274a2"
     },
-    "removed_addresses": 7,
+    "removed_addresses": 18,
     "removed_by_source": {
       "abuseipdb-s100-30d": 1,
-      "firehol-level3": 6
+      "blocklist-de-export-ips-all": 1,
+      "firehol-level2": 2,
+      "firehol-level3": 15
     }
   }
 }
