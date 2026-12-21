@@ -206,8 +206,10 @@ level 3 contained three of the four `raw.githubusercontent.com` addresses, from
 which Skynet downloads this list, and two `github.com` addresses).
 
 - **`networks`**: reviewed static entries, always applied, even if every download
-  fails: GitHub's own ranges, the Cloudflare, Google and Quad9 DNS resolvers and
-  the Cloudflare WARP endpoints.
+  fails: GitHub's own ranges, the Cloudflare, Google and Quad9 DNS resolvers,
+  the Cloudflare WARP endpoints and the Google service networks used by Google Play.
+  Google publishes no Play-specific addresses, so these are the ranges its Play
+  hosts resolve to, from `goog.json`, without any Google Cloud customer range.
   Each entry needs a canonical public IPv4 network of `/16` or narrower and a
   reason.
 - **`github_meta`**: GitHub's published IPv4 ranges for the listed keys
@@ -416,6 +418,8 @@ produced by the scripts and verified byte for byte.
   - `blocklist-de-strongips` removed: all 275 entries were covered by other sources.
   - Cloudflare WARP endpoints (162.159.192.0/23, 188.114.96.0/22) protected;
     FireHOL level 3 had listed 188.114.98.226.
+  - Google service networks used by Google Play protected; Google Cloud ranges stay
+    blockable. Mainly FireHOL level 3 had listed addresses in 192.178.0.0/16.
 
 Deliberately not included: dedicated Tor exit lists, VoIP/PBX feeds, broad scanner
 lists, FireHOL level 4 and IPsum level 1 (higher false-positive risk).
