@@ -17,6 +17,7 @@ from feed_policy import ROOT, atomic_write, digest, load_feeds, parse
 from feed_analysis import address_count, intervals, subtract, verified_combination
 from update_ipv4_feeds import combined_body, load_state, protection_record, render_report
 from feed_protection import load_protected, protected_networks, read_github_snapshot
+from feed_retention import history_path
 
 
 def rebuild(root: Path = ROOT) -> list[str]:
@@ -86,6 +87,7 @@ def rebuild(root: Path = ROOT) -> list[str]:
     atomic_write(root / 'AUDIT.md', render_report(feeds, state))
     for name in removed:
         (root / f'generated/{name}.ipv4').unlink(missing_ok=True)
+        (root / history_path(name)).unlink(missing_ok=True)
     return removed
 
 

@@ -60,17 +60,16 @@ Configured in [`sources.json`](sources.json), the only file to edit by hand.
 | `firehol-et-compromised` | Emerging Threats compromised (FireHOL) | provider timestamp, 168 h |
 | `firehol-et-block` | Emerging Threats block (FireHOL) | provider timestamp, 168 h |
 | `firehol-dshield-1d` | DShield top blocks, 1 day (FireHOL) | provider timestamp, 168 h |
-| `firehol-blocklist-net-ua` | blocklist.net.ua (FireHOL); updated daily again since early October 2026 | **none** (explicitly disabled) |
+| `firehol-blocklist-net-ua` | blocklist.net.ua (FireHOL); updated daily again since early October 2026 | content, 168 h |
 | `cins-army` | CINS Army | content, 168 h |
 | `ipsum-level2` | IPsum level 2 | content, 168 h |
 | `blocklist-de-export-ips-all` | blocklist.de all | content, 168 h |
-| `blocklist-de-strongips` | blocklist.de strong IPs | content, 168 h |
 | `greensnow` | GreenSnow | content, 168 h |
 | `binarydefense` | Binary Defense banlist | content, 168 h |
 | `interserver-iprbl` | InterServer RBL | content, 168 h |
 | `hagezi-tif` | HaGeZi Threat Intelligence Feed (IPs) | content, 168 h |
 | `drb-ra-IPC2s-30day` | C2IntelFeeds, C2 IPs, 30 days | content, 168 h |
-| `threatfox-ipport` | abuse.ch ThreatFox API, `ip:port` IOCs first seen in the last 7 days, all confidence levels (Auth-Key) | content, 168 h |
+| `threatfox-ipport` | abuse.ch ThreatFox API, `ip:port` IOCs first seen in the last 7 days, all confidence levels; confidence 75+ kept about 30 days (Auth-Key) | content, 168 h |
 | `threatview-high-confidence` | Threatview.io high-confidence IPs | content, 168 h |
 
 Spamhaus copyright, terms, source and provider date are carried into its snapshot
@@ -148,6 +147,23 @@ lengthless transfers have the same size cap. Without a length or a provider
 checksum, a clean EOF alone cannot prove that a feed is complete. Authenticated
 GitHub and ThreatFox requests never follow redirects.
 
+## Retention
+
+The ThreatFox API returns at most the IOCs first seen in the last 7 days. With
+`"retention": {"days": 23, "min_confidence": 75}` a host stays in the snapshot for
+23 more days after it was last returned with confidence 75 or higher, so about 30
+days in total. Hosts below 75 are listed only while the API returns them, and a
+host that is returned again below 75 loses its retention.
+
+`generated/threatfox-ipport.history` stores the host and the UTC date it was last
+returned. `status.json` records its hash and the number of retained hosts, and the
+audit checks the hash, the age limit and that every host is published. The history
+starts empty and is complete about 23 days after the first run. A damaged history
+is discarded and starts again; the source itself keeps working. An IOC withdrawn
+by ThreatFox cannot be told apart from one that left the 7-day window, so it can
+stay listed until its retention ends; use `allowlist.json` if that matters. The
+168-hour content limit looks at the API response, not at the retained hosts.
+
 ## Redundancy suppression
 
 Sources marked `redundancy_candidate` (`firehol-et-block`, `firehol-dshield-1d`,
@@ -190,7 +206,8 @@ level 3 contained three of the four `raw.githubusercontent.com` addresses, from
 which Skynet downloads this list, and two `github.com` addresses).
 
 - **`networks`**: reviewed static entries, always applied, even if every download
-  fails: GitHub's own ranges and the Cloudflare, Google and Quad9 DNS resolvers.
+  fails: GitHub's own ranges, the Cloudflare, Google and Quad9 DNS resolvers and
+  the Cloudflare WARP endpoints.
   Each entry needs a canonical public IPv4 network of `/16` or narrower and a
   reason.
 - **`github_meta`**: GitHub's published IPv4 ranges for the listed keys
@@ -271,7 +288,7 @@ and the other sources are published as usual.
 
 **Add a source**: add an entry to `sources.json` (unique `name` and `https://`
 URL, optional `freshness`, `parser`, `max_unchanged_hours`, `max_invalid_rows`,
-`min_confidence`, `allow_ipv6`, `redundancy_candidate`, and for APIs `post_json`
+`min_confidence`, `retention`, `allow_ipv6`, `redundancy_candidate`, and for APIs `post_json`
 and `auth` with an environment secret listed in `AUTH_SOURCES`) and open a PR. The first refresh after merging fetches it.
 
 **Remove a source**: delete it from `sources.json` and rebuild the snapshot
@@ -312,6 +329,7 @@ produced by the scripts and verified byte for byte.
 | `filter.list` | manifest read by Skynet |
 | `generated/combined.ipv4` | published blocklist |
 | `generated/<source>.ipv4` | validated snapshot per source |
+| `generated/threatfox-ipport.history` | last-returned dates for ThreatFox retention |
 | `generated/protected-github.ipv4` | validated GitHub meta snapshot |
 | `generated/status.json` | state, hashes, metrics, errors, redundancy evidence, protection |
 | `AUDIT.md` | human-readable report, generated |
@@ -319,6 +337,7 @@ produced by the scripts and verified byte for byte.
 | `scripts/audit_sources.py` | exact audit of local or published files |
 | `scripts/rebuild_snapshot.py` | offline rebuild after removing sources |
 | `scripts/lookup_ip.py` | explain why an address is blocked |
+| `scripts/feed_retention.py` | time-limited retention for the ThreatFox API |
 | `scripts/feed_policy.py`, `feed_freshness.py`, `feed_analysis.py`, `feed_protection.py` | parsing, freshness, interval and protection logic |
 | `tests/` | unit and integration tests |
 
@@ -388,6 +407,15 @@ produced by the scripts and verified byte for byte.
 - **2026-12-12**: `interserver-iprbl` now uses `allow_ipv6`: upstream started
   listing one IPv6 address on 2026-12-09, which disabled the source on
   2026-12-11. IPv6 entries are dropped; the IPv4 entries are kept.
+
+- **2026-12-21**:
+  - `threatfox-ipport`: hosts with confidence 75 or higher are kept for about 30
+    days instead of 7 (see Retention).
+  - `firehol-blocklist-net-ua`: the age-limit opt-out from 2026-09-28 is removed,
+    since the upstream changes daily again; the default 168 h limit applies.
+  - `blocklist-de-strongips` removed: all 275 entries were covered by other sources.
+  - Cloudflare WARP endpoints (162.159.192.0/23, 188.114.96.0/22) protected;
+    FireHOL level 3 had listed 188.114.98.226.
 
 Deliberately not included: dedicated Tor exit lists, VoIP/PBX feeds, broad scanner
 lists, FireHOL level 4 and IPsum level 1 (higher false-positive risk).
