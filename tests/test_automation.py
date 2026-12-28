@@ -143,6 +143,26 @@ class IntegrationTests(unittest.TestCase):
     def configure(self):
         (self.root / 'sources.json').write_text(json.dumps(self.feeds))
 
+    def test_netapi_credit_in_snapshot_and_combined_list(self):
+        feed = next(f for f in load_feeds() if f['name'] == 'netapi-compromised')
+        self.feeds[0] = feed
+        self.configure()
+        self.run_update(bodies={feed['url']: '9.9.9.1\n', self.feeds[1]['url']: BODY})
+        self.assertIn('https://netapi.com/compromised-ips/', feed['credit'])
+        self.assertIn('https://creativecommons.org/licenses/by/4.0/', feed['credit'])
+        for name in (feed['name'], 'combined'):
+            lines = (self.root / f'generated/{name}.ipv4').read_text().splitlines()
+            self.assertIn('# ' + feed['credit'], lines)
+            self.assertIn('9.9.9.1', lines)
+        self.audit()
+
+    def test_credit_must_be_one_nonempty_comment_line(self):
+        for credit in (' ', None, 'Source\n9.9.9.1'):
+            self.feeds[0] = dict(FEED, credit=credit)
+            self.configure()
+            with self.subTest(credit=credit), self.assertRaisesRegex(ValueError, 'credit'):
+                load_feeds(self.root)
+
     def test_provider_expiry_disables_recently_downloaded_fallback(self):
         self.feeds[0] = dict(FEED, freshness={'type': 'iso_comment', 'max_age_hours': 1})
         self.configure()
