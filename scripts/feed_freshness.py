@@ -12,10 +12,10 @@ class StaleSourceError(ValueError):
 
 def metadata(body, feed, now):
     policy = feed.get('freshness')
+    attribution = [feed['credit']] if 'credit' in feed else []
     if not policy:
-        return {'upstream_updated_at': None, 'upstream_deadline': None, 'attribution': []}
+        return {'upstream_updated_at': None, 'upstream_deadline': None, 'attribution': attribution}
     kind = policy['type']
-    attribution = []
     if kind == 'spamhaus_json':
         rows = [json.loads(line) for line in body.splitlines() if line.strip()]
         meta = [row for row in rows if row.get('type') == 'metadata']
@@ -26,8 +26,8 @@ def metadata(body, feed, now):
         for key in ('copyright', 'terms'):
             if not isinstance(row.get(key), str) or not row[key].strip() or '\n' in row[key] or '\r' in row[key]:
                 raise ValueError('Invalid Spamhaus attribution')
-        attribution = [row['copyright'], 'Terms: ' + row['terms'], 'Source: ' + feed['url'],
-                       'Upstream updated: ' + updated.isoformat(timespec='seconds')]
+        attribution += [row['copyright'], 'Terms: ' + row['terms'], 'Source: ' + feed['url'],
+                        'Upstream updated: ' + updated.isoformat(timespec='seconds')]
     elif kind == 'iso_comment':
         match = re.search(r'^#\s*Last updated:\s*(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) UTC', body, re.M)
         if not match:

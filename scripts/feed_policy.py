@@ -66,6 +66,10 @@ def load_feeds(root: Path = ROOT) -> list[dict]:
         if feed.get("parser", "first_field") not in ("first_field", "csv", "spamhaus_json", "threatfox_csv",
                                                        "threatfox_api"):
             raise ValueError(f"Unknown parser: {name}")
+        if "credit" in feed:
+            credit = feed["credit"]
+            if not isinstance(credit, str) or not credit.strip() or not credit.isprintable():
+                raise ValueError(f"Invalid single-line credit: {name}")
         confidence = feed.get("min_confidence", 75)
         if isinstance(confidence, bool) or not isinstance(confidence, int) or not 0 <= confidence <= 100:
             raise ValueError(f"Invalid min_confidence: {name}")
