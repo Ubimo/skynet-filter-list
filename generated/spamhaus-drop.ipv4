@@ -1,7 +1,7 @@
 # (c) 2026 The Spamhaus Project SLU
 # Terms: https://www.spamhaus.org/drop/terms/
 # Source: https://www.spamhaus.org/drop/drop_v4.json
-# Upstream updated: 2026-12-27T09:56:44+00:00
+# Upstream updated: 2026-12-27T13:26:44+00:00
 1.10.16.0/20
 1.19.0.0/16
 1.32.128.0/18
@@ -473,7 +473,6 @@
 95.129.80.0/21
 95.155.168.0/22
 95.155.174.0/23
-95.164.131.0/24
 95.164.162.0/24
 95.169.180.0/24
 96.31.94.0/24
