@@ -71,6 +71,12 @@ Configured in [`sources.json`](sources.json), the only file to edit by hand.
 | `drb-ra-IPC2s-30day` | C2IntelFeeds, C2 IPs, 30 days | content, 168 h |
 | `threatfox-ipport` | abuse.ch ThreatFox API, `ip:port` IOCs first seen in the last 7 days, all confidence levels; confidence 75+ kept about 30 days (Auth-Key) | content, 168 h |
 | `threatview-high-confidence` | Threatview.io high-confidence IPs | content, 168 h |
+| `netapi-compromised` | [NetAPI Nightwatch](https://netapi.com/compromised-ips/) live feed, last 48 hours | content, 48 h |
+
+NetAPI updates its live feed hourly. The daily build filters and reformats the
+addresses and merges them into the combined list under the existing exclusions.
+The NetAPI data is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Both the source snapshot and the combined file carry the credit and license link.
 
 Spamhaus copyright, terms, source and provider date are carried into its snapshot
 and into the combined file.
@@ -166,15 +172,15 @@ stay listed until its retention ends; use `allowlist.json` if that matters. The
 
 ## Redundancy suppression
 
-Sources marked `redundancy_candidate` (`firehol-et-block`, `firehol-dshield-1d`,
-`cins-army`, `threatview-high-confidence`) are dropped from the union while they add nothing
-beyond the healthy non-candidate sources, and only after at least 14 elapsed days
-with 14 distinct daily observations. A gap over 48 hours or any unique address
-resets the observation; candidates cannot justify each other's removal. Suppressed
-sources are still fetched and return automatically as soon as they add coverage or
-a covering source fails. The audit proves that suppression never changes the
-published union. The builder, offline rebuild and audit compare each omitted
-source's exact address intervals with the selected coverage after exclusions.
+The `redundancy_candidate` sources are `firehol-et-block`, `firehol-dshield-1d`,
+`cins-army`, `threatview-high-confidence` and `netapi-compromised`. A candidate
+is omitted only if healthy non-candidate sources cover all its addresses for
+at least 14 elapsed days with 14 distinct daily observations. A gap over 48 hours
+or any unique address resets the observation. Candidates cannot justify each
+other's removal. Suppressed sources are still fetched and return automatically
+as soon as they add coverage or a covering source fails. The audit proves that
+suppression never changes the published union. The builder, offline rebuild
+and audit compare each omitted source's exact address intervals with the selected coverage after exclusions.
 They convert the union to CIDRs once. The audit independently reads the written
 snapshots and verifies the published bytes and hashes.
 
@@ -290,7 +296,8 @@ and the other sources are published as usual.
 
 **Add a source**: add an entry to `sources.json` (unique `name` and `https://`
 URL, optional `freshness`, `parser`, `max_unchanged_hours`, `max_invalid_rows`,
-`min_confidence`, `retention`, `allow_ipv6`, `redundancy_candidate`, and for APIs `post_json`
+`min_confidence`, `retention`, `allow_ipv6`, `redundancy_candidate`, a single-line
+`credit` for attribution, and for APIs `post_json`
 and `auth` with an environment secret listed in `AUTH_SOURCES`) and open a PR. The first refresh after merging fetches it.
 
 **Remove a source**: delete it from `sources.json` and rebuild the snapshot

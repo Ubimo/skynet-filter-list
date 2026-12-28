@@ -162,5 +162,12 @@
     "redundancy_candidate": true,
     "policy_note": "2026-09-28: 19,939 valid public IPv4 hosts at review (plus 558 IPv6, dropped via allow_ipv6); upstream contains a few malformed rows (leading-zero octets), up to 10 are dropped. No provider timestamp; aged by content.",
     "allow_ipv6": true
+  },
+  {
+    "name": "netapi-compromised",
+    "url": "https://netapi.com/api2/netapi-compromised-ips.txt",
+    "max_unchanged_hours": 48,
+    "redundancy_candidate": true,
+    "credit": "NetAPI Nightwatch https://netapi.com/compromised-ips/ (CC BY 4.0 https://creativecommons.org/licenses/by/4.0/) - filtered and reformatted for Skynet"
   }
 ]
