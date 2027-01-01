@@ -54,7 +54,7 @@ def retain(upstream: str, feed: dict, current: set, previous: dict, now: datetim
     that is returned again below the threshold loses its earlier retention."""
     policy = feed['retention']
     today = now.astimezone(timezone.utc).date()
-    rows = threatfox_api_rows(upstream, dict(feed, min_confidence=policy['min_confidence']))
+    rows, _ = threatfox_api_rows(upstream, dict(feed, min_confidence=policy['min_confidence']))
     confident = set(rows.splitlines())
     hosts = {network.network_address for network in current}
     oldest = today - timedelta(days=policy['days'])

@@ -200,30 +200,40 @@ def fetch_feed(fetch, feed: dict) -> str:
     return download(feed['url'], timeout=60, headers=headers, data=data, redirects=False)
 
 
+class InvalidThreatFoxPort(ValueError):
+    """Only port errors on otherwise valid indicators may be skipped."""
+
+
 def threatfox_host(ioc, confidence) -> str:
     """Validate the entire indicator before applying the confidence threshold."""
     if not isinstance(ioc, str) or type(confidence) is not int or not 0 <= confidence <= 100:
         raise ValueError("Invalid ThreatFox indicator or confidence")
     host, sep, port = ioc.rpartition(':')
-    if not sep or not re.fullmatch(r'[0-9]{1,5}', port) or not 1 <= int(port) <= 65535:
-        raise ValueError("Invalid ThreatFox port")
+    if not sep:
+        host, port = ioc, ''
     try:
         if host.startswith('[') and host.endswith(']') and '%' not in host:
-            return str(ipaddress.IPv6Address(host[1:-1]))
-        return str(ipaddress.IPv4Address(host))
+            address = ipaddress.IPv6Address(host[1:-1])
+        else:
+            address = ipaddress.IPv4Address(host)
     except ValueError as error:
         raise ValueError("Invalid ThreatFox host") from error
+    if not re.fullmatch(r'[0-9]{1,5}', port) or not 1 <= int(port) <= 65535:
+        # Bound untrusted text and keep control characters out of Actions logs.
+        sample = ascii(port[:24]).replace('#', r'\x23') if sep else '<missing>'
+        raise InvalidThreatFoxPort(f"Invalid ThreatFox port: {sample}")
+    return str(address)
 
 
-def threatfox_api_rows(body: str, feed: dict) -> str:
-    """ThreatFox API `get_iocs` JSON -> one address per ip:port IOC, filtered by
-    confidence. The API returns every IOC type; only ip:port is used, and any
-    malformed ip:port row rejects the file."""
+def threatfox_api_rows(body: str, feed: dict) -> tuple[str, list[str]]:
+    """Return confidence-filtered hosts and bounded port errors for this response."""
     reply = json.loads(body)
     status = reply.get('query_status') if isinstance(reply, dict) else None
     if status != 'ok' or not isinstance(reply.get('data'), list):
         raise ValueError(f'ThreatFox API query_status: {status!r}')
     minimum = feed.get('min_confidence', 75)
+    limit = feed.get('max_invalid_rows', 0)
+    errors = []
     selected = []
     for row in reply['data']:
         if not isinstance(row, dict) or not isinstance(row.get('ioc_type'), str):
@@ -231,10 +241,16 @@ def threatfox_api_rows(body: str, feed: dict) -> str:
         if row['ioc_type'] != 'ip:port':
             continue
         confidence = row.get('confidence_level')
-        host = threatfox_host(row.get('ioc'), confidence)
+        try:
+            host = threatfox_host(row.get('ioc'), confidence)
+        except InvalidThreatFoxPort as error:
+            errors.append(str(error))
+            if len(errors) > limit:
+                raise ValueError(f"{error} ({len(errors)} invalid ports, limit {limit})") from error
+            continue
         if confidence >= minimum:
             selected.append(host)
-    return '\n'.join(selected)
+    return '\n'.join(selected), errors
 
 
 def threatfox_rows(body: str, feed: dict) -> str:
@@ -258,7 +274,10 @@ def parse(body: str, feed: dict, *, published: bool = False) -> Parsed:
     if not published and feed.get('parser') == 'threatfox_csv':
         body = threatfox_rows(body, feed)
     if not published and feed.get('parser') == 'threatfox_api':
-        body = threatfox_api_rows(body, feed)
+        body, errors = threatfox_api_rows(body, feed)
+        result.invalid = len(errors)
+        if errors:
+            print(f"{feed['name']}: skipped {len(errors)} rows ({', '.join(errors)})")
     if not published and feed.get('parser') == 'spamhaus_json':
         rows = [json.loads(line) for line in body.splitlines() if line.strip()]
         if any('cidr' not in row and row.get('type') != 'metadata' for row in rows):
