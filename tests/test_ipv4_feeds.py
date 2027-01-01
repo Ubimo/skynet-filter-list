@@ -504,6 +504,36 @@ class ParserExtensionTests(unittest.TestCase):
             with self.subTest(body=body[:60]), self.assertRaises(ValueError):
                 parse(body, self.THREATFOX_API)
 
+    def test_threatfox_api_skips_only_port_errors_within_configured_limit(self):
+        feed = next(f for f in load_feeds(ROOT) if f['name'] == 'threatfox-ipport')
+        self.assertEqual(feed['max_invalid_rows'], 10)
+        valid = ('8.8.8.8:443', 'ip:port', 100)
+        ports = ['0', '65536', '', 'http', '４４３', '123456', '-1', '80 ', '1.5']
+        bad = [('8.8.4.4:' + port, 'ip:port', 100) for port in ports]
+        bad.append(('8.8.4.4', 'ip:port', 100))
+        parsed = parse(self.api(valid, *bad), feed)
+        self.assertEqual(parsed.invalid, 10)
+        self.assertEqual(serialize(parsed.networks), '8.8.8.8\n')
+        with self.assertRaisesRegex(ValueError, '11 invalid ports, limit 10'):
+            parse(self.api(valid, *bad, bad[0]), feed)
+        with self.assertRaisesRegex(ValueError, 'No valid IPv4'):
+            parse(self.api(*bad), feed)
+        with self.assertRaises(ValueError):
+            parse('8.8.8.8\n8.8.4.4:0\n', feed, published=True)
+
+    def test_threatfox_port_tolerance_keeps_other_checks_strict(self):
+        feed = dict(self.THREATFOX_API, max_invalid_rows=1)
+        good = ('8.8.8.8:443', 'ip:port', 100)
+        for ioc, score in [('bad:0', 100), ('8.8.4.4/24:0', 100), ('8.8.4.4:0', True),
+                           ('8.8.4.4:0', 101), (None, 80)]:
+            with self.subTest(ioc=ioc, score=score), self.assertRaises(ValueError):
+                parse(self.api(good, (ioc, 'ip:port', score)), feed)
+        with self.assertRaisesRegex(ValueError, 'query_status'):
+            parse(self.api(good, status='error'), feed)
+        low = ('8.8.4.4:0', 'ip:port', 10)
+        with self.assertRaisesRegex(ValueError, '2 invalid ports'):
+            parse(self.api(good, low, low), feed)
+
     def test_threatfox_api_secret_only_from_environment_and_only_to_its_api(self):
         with patch.dict(os.environ, {}, clear=True), self.assertRaisesRegex(ValueError, 'THREATFOX_AUTH_KEY is not set'):
             fetch_feed(download, self.THREATFOX_API)

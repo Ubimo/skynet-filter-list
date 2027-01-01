@@ -64,6 +64,22 @@ class RetentionTests(unittest.TestCase):
         self.assertEqual(self.record()['status'], 'disabled')
         self.assertEqual(self.run_day(7, ('8.8.1.1', 0)), {'8.8.8.8', '8.8.1.1'})
 
+    def test_port_errors_count_once_and_do_not_enter_history(self):
+        self.configure(dict(FEED, max_invalid_rows=1), OTHER)
+        good = ('8.8.8.8:443', 'ip:port', 90)
+        bad = ('8.8.4.4:0', 'ip:port', 100)
+        self.assertEqual(self.run_day(0, body=api(good, bad)), {'8.8.8.8'})
+        self.assertEqual(self.record()['excluded_invalid'], 1)
+        self.assertEqual(self.record()['retention']['entries'], 1)
+        self.assertEqual(self.output.count("Invalid ThreatFox port: '0'"), 1)
+        self.assertEqual(self.run_day(1, body=api(good, bad, bad)), {'8.8.8.8'})
+        self.assertEqual(self.record()['status'], 'stale')
+        self.run_day(4, body=api(good, bad, bad))
+        self.assertEqual(self.record()['status'], 'disabled')
+        self.assertEqual(self.run_day(5, ('8.8.1.1', 0)), {'8.8.8.8', '8.8.1.1'})
+        self.assertEqual(self.record()['status'], 'ok')
+        self.assertEqual(self.record()['excluded_invalid'], 0)
+
     def test_frozen_upstream_is_detected_although_retained_hosts_expire(self):
         self.run_day(0, ('8.8.8.8', 100))
         for day in (3, 6):
