@@ -99,8 +99,11 @@ Every source must pass all checks before its data is accepted:
   (`threatfox_csv`: the address from `ioc_value`, rows below `min_confidence`
   dropped, any unexpected row rejects the file) and the ThreatFox API
   (`threatfox_api`: `get_iocs` JSON, only `ip:port` IOCs are used, rows below
-  `min_confidence` dropped, an API error or a malformed `ip:port` row rejects the
-  file). Both ThreatFox parsers validate the complete indicator before filtering
+  `min_confidence` dropped). For `threatfox-ipport`, up to 10 otherwise valid
+  rows with missing or invalid ports are logged and skipped per response,
+  including for retention. The 11th rejects the response. API errors, malformed
+  hosts and invalid confidence values still reject the whole response.
+  Both ThreatFox parsers validate the complete indicator before filtering
   by confidence. They require a single IPv4 host or bracketed IPv6 host, a decimal
   port from 1 to 65535 and an integer confidence from 0 to 100. Networks are
   rejected even in stored ThreatFox snapshots. The IPv4 list blocks the host

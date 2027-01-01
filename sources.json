@@ -139,6 +139,7 @@
     "name": "threatfox-ipport",
     "url": "https://threatfox-api.abuse.ch/api/v1/",
     "parser": "threatfox_api",
+    "max_invalid_rows": 10,
     "post_json": {
       "query": "get_iocs",
       "days": 7
