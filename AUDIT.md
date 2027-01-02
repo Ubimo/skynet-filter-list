@@ -2,13 +2,13 @@
 
 Automatically generated; historical notes are in `AUDIT-HISTORY.md`.
 
-- Checked at: 2027-01-01T11:19:33+00:00
+- Checked at: 2027-01-02T10:16:01+00:00
 - Configured sources: 21
 - Contributing sources: 20
-- Combined IPv4/CIDR entries: 345268
+- Combined IPv4/CIDR entries: 343810
 - Active / expired exceptions: 0 / 0
 - Maximum fallback age: 72 hours
-- Protected networks: 26 static + GitHub meta ok (134 ranges, last success 2027-01-01T11:19:33+00:00)
+- Protected networks: 26 static + GitHub meta ok (134 ranges, last success 2027-01-02T10:16:01+00:00)
 - Removed by protection: 16 addresses (abuseipdb-s100-30d: 1, firehol-level3: 15)
 
 Counts are unique IPv4/CIDR entries per source, not unique addresses across sources.
@@ -16,37 +16,37 @@ Last success means successful retrieval and validation, not an upstream observat
 
 | Source | State | Included | Entries | Provider timestamp | Last success |
 |---|---|---|---:|---|---|
-| [greensnow](https://blocklist.greensnow.co/greensnow.txt) | ok | True | 1378 | unknown | 2027-01-01T11:19:33+00:00 |
-| [binarydefense](https://www.binarydefense.com/banlist.txt) | ok | True | 828 | unknown | 2027-01-01T11:19:33+00:00 |
-| [firehol-blocklist-net-ua](https://iplists.firehol.org/files/blocklist_net_ua.ipset) | ok | True | 212317 | unknown | 2027-01-01T11:19:33+00:00 |
-| [cins-army](https://cinsscore.com/list/ci-badguys.txt) | ok | True | 15000 | unknown | 2027-01-01T11:19:33+00:00 |
-| [firehol-cybercrime](https://iplists.firehol.org/files/cybercrime.ipset) | ok | True | 595 | 2026-12-31T07:02:46+00:00 | 2027-01-01T11:19:33+00:00 |
-| [firehol-dshield-1d](https://iplists.firehol.org/files/dshield_1d.netset) | ok | False | 31 | 2026-12-31T23:44:49+00:00 | 2027-01-01T11:19:33+00:00 |
-| [firehol-et-block](https://iplists.firehol.org/files/et_block.netset) | ok | True | 1651 | 2026-12-31T05:30:01+00:00 | 2027-01-01T11:19:33+00:00 |
-| [firehol-et-compromised](https://iplists.firehol.org/files/et_compromised.ipset) | ok | True | 1972 | 2026-12-31T20:16:59+00:00 | 2027-01-01T11:19:33+00:00 |
-| [firehol-level1](https://iplists.firehol.org/files/firehol_level1.netset) | ok | True | 4624 | 2026-12-31T22:44:47+00:00 | 2027-01-01T11:19:33+00:00 |
-| [firehol-level2](https://iplists.firehol.org/files/firehol_level2.netset) | ok | True | 18866 | 2027-01-01T06:49:16+00:00 | 2027-01-01T11:19:33+00:00 |
-| [firehol-level3](https://iplists.firehol.org/files/firehol_level3.netset) | ok | True | 14694 | 2027-01-01T04:07:52+00:00 | 2027-01-01T11:19:33+00:00 |
+| [greensnow](https://blocklist.greensnow.co/greensnow.txt) | ok | True | 2415 | unknown | 2027-01-02T10:16:01+00:00 |
+| [binarydefense](https://www.binarydefense.com/banlist.txt) | ok | True | 382 | unknown | 2027-01-02T10:16:01+00:00 |
+| [firehol-blocklist-net-ua](https://iplists.firehol.org/files/blocklist_net_ua.ipset) | ok | True | 212737 | unknown | 2027-01-02T10:16:01+00:00 |
+| [cins-army](https://cinsscore.com/list/ci-badguys.txt) | ok | True | 15000 | unknown | 2027-01-02T10:16:01+00:00 |
+| [firehol-cybercrime](https://iplists.firehol.org/files/cybercrime.ipset) | ok | True | 596 | 2027-01-01T22:01:39+00:00 | 2027-01-02T10:16:01+00:00 |
+| [firehol-dshield-1d](https://iplists.firehol.org/files/dshield_1d.netset) | ok | False | 30 | 2027-01-01T21:44:48+00:00 | 2027-01-02T10:16:01+00:00 |
+| [firehol-et-block](https://iplists.firehol.org/files/et_block.netset) | ok | True | 1651 | 2026-12-31T05:30:01+00:00 | 2027-01-02T10:16:01+00:00 |
+| [firehol-et-compromised](https://iplists.firehol.org/files/et_compromised.ipset) | ok | True | 1972 | 2026-12-31T20:16:59+00:00 | 2027-01-02T10:16:01+00:00 |
+| [firehol-level1](https://iplists.firehol.org/files/firehol_level1.netset) | ok | True | 4621 | 2027-01-01T21:44:48+00:00 | 2027-01-02T10:16:01+00:00 |
+| [firehol-level2](https://iplists.firehol.org/files/firehol_level2.netset) | ok | True | 17354 | 2027-01-02T05:41:24+00:00 | 2027-01-02T10:16:01+00:00 |
+| [firehol-level3](https://iplists.firehol.org/files/firehol_level3.netset) | ok | True | 14684 | 2027-01-02T05:38:00+00:00 | 2027-01-02T10:16:01+00:00 |
 | [spamhaus-drop](https://www.spamhaus.org/drop/drop_v4.json) | stale | True | 1766 | 2027-01-01T10:26:44+00:00 | 2027-01-01T10:58:21+00:00 |
-| [ipsum-level2](https://raw.githubusercontent.com/stamparm/ipsum/master/levels/2.txt) | ok | True | 44134 | unknown | 2027-01-01T11:19:33+00:00 |
-| [interserver-iprbl](https://sigs.interserver.net/iprbl.txt) | ok | True | 67995 | unknown | 2027-01-01T11:19:33+00:00 |
-| [blocklist-de-export-ips-all](https://www.blocklist.de/downloads/export-ips_all.txt) | ok | True | 26062 | unknown | 2027-01-01T11:19:33+00:00 |
-| [abuseipdb-s100-30d](https://raw.githubusercontent.com/borestad/blocklist-abuseipdb/main/abuseipdb-s100-30d.ipv4) | ok | True | 202488 | 2027-01-01T11:05:43+00:00 | 2027-01-01T11:19:33+00:00 |
-| [drb-ra-IPC2s-30day](https://raw.githubusercontent.com/drb-ra/C2IntelFeeds/master/feeds/IPC2s-30day.csv) | ok | True | 501 | unknown | 2027-01-01T11:19:33+00:00 |
-| [hagezi-tif](https://raw.githubusercontent.com/hagezi/dns-blocklists/main/ips/tif.txt) | ok | True | 38881 | unknown | 2027-01-01T11:19:33+00:00 |
-| [threatfox-ipport](https://threatfox-api.abuse.ch/api/v1/) | ok | True | 11323 | unknown | 2027-01-01T11:19:33+00:00 |
-| [threatview-high-confidence](https://threatview.io/Downloads/IP-High-Confidence-Feed.txt) | ok | True | 15599 | unknown | 2027-01-01T11:19:33+00:00 |
-| [netapi-compromised](https://netapi.com/api2/netapi-compromised-ips.txt) | ok | True | 22717 | unknown | 2027-01-01T11:19:33+00:00 |
+| [ipsum-level2](https://raw.githubusercontent.com/stamparm/ipsum/master/levels/2.txt) | ok | True | 44863 | unknown | 2027-01-02T10:16:01+00:00 |
+| [interserver-iprbl](https://sigs.interserver.net/iprbl.txt) | ok | True | 73490 | unknown | 2027-01-02T10:16:01+00:00 |
+| [blocklist-de-export-ips-all](https://www.blocklist.de/downloads/export-ips_all.txt) | ok | True | 23986 | unknown | 2027-01-02T10:16:01+00:00 |
+| [abuseipdb-s100-30d](https://raw.githubusercontent.com/borestad/blocklist-abuseipdb/main/abuseipdb-s100-30d.ipv4) | ok | True | 203385 | 2027-01-02T10:05:43+00:00 | 2027-01-02T10:16:01+00:00 |
+| [drb-ra-IPC2s-30day](https://raw.githubusercontent.com/drb-ra/C2IntelFeeds/master/feeds/IPC2s-30day.csv) | ok | True | 502 | unknown | 2027-01-02T10:16:01+00:00 |
+| [hagezi-tif](https://raw.githubusercontent.com/hagezi/dns-blocklists/main/ips/tif.txt) | ok | True | 39472 | unknown | 2027-01-02T10:16:01+00:00 |
+| [threatfox-ipport](https://threatfox-api.abuse.ch/api/v1/) | ok | True | 11641 | unknown | 2027-01-02T10:16:01+00:00 |
+| [threatview-high-confidence](https://threatview.io/Downloads/IP-High-Confidence-Feed.txt) | ok | True | 15397 | unknown | 2027-01-02T10:16:01+00:00 |
+| [netapi-compromised](https://netapi.com/api2/netapi-compromised-ips.txt) | ok | True | 22416 | unknown | 2027-01-02T10:16:01+00:00 |
 
 ## Automatic redundancy observation
 
 | Candidate | Zero-contribution days | Additional addresses | Suppressed |
 |---|---:|---:|---|
-| cins-army | 0 | 885 | False |
-| firehol-dshield-1d | 92 | 0 | True |
-| firehol-et-block | 1 | 0 | False |
-| threatview-high-confidence | 0 | 1952 | False |
-| netapi-compromised | 0 | 10400 | False |
+| cins-army | 0 | 945 | False |
+| firehol-dshield-1d | 93 | 0 | True |
+| firehol-et-block | 2 | 0 | False |
+| threatview-high-confidence | 0 | 1678 | False |
+| netapi-compromised | 0 | 9262 | False |
 
 Suppression requires at least 14 elapsed days and daily observations against healthy non-candidate sources.
 A gap over 48 hours or new coverage resets observation; a suppressed source is automatically restored when needed.
